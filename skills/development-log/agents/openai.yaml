@@ -1,0 +1,6 @@
+interface:
+  display_name: "Development Log"
+  short_description: "Keep plans, evidence and engineering handoffs current"
+  default_prompt: "Use $development-log to update the current plan and records from this task's evidence."
+policy:
+  allow_implicit_invocation: true

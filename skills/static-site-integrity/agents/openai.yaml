@@ -1,0 +1,6 @@
+interface:
+  display_name: "Static Site Integrity"
+  short_description: "Verify static builds, privacy and public evidence"
+  default_prompt: "Use $static-site-integrity for the relevant workflow in this project."
+policy:
+  allow_implicit_invocation: true

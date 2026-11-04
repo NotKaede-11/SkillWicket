@@ -1,0 +1,6 @@
+interface:
+  display_name: "Transactional Conversations"
+  short_description: "Guard conversational commits and dispatch state"
+  default_prompt: "Use $transactional-conversations for the relevant workflow in this project."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Electron Vault Safety"
+  short_description: "Contain and recover local vault file operations"
+  default_prompt: "Use $electron-vault-safety for the relevant workflow in this project."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,100 @@
+"""Validate this collection's deliberately simple metadata and local links.
+
+This is not a general YAML parser or a behavioral/security certification.
+Run from any directory: python -B <repo>/scripts/validate.py
+"""
+
+from pathlib import Path
+import json
+import re
+import sys
+from urllib.parse import unquote, urlsplit
+
+
+def validate(root):
+    errors = []
+    folders = sorted((root / "skills").iterdir())
+    names = set()
+    link_count = 0
+    for folder in folders:
+        if not folder.is_dir():
+            continue
+        entry = folder / "SKILL.md"
+        if not entry.is_file():
+            errors.append(f"{folder.name}: missing SKILL.md")
+            continue
+        text = entry.read_text(encoding="utf-8-sig")
+        block = re.match(r"\A---\n(.*?)\n---(?:\n|$)", text, re.S)
+        fields = {}
+        if block is None:
+            errors.append(f"{folder.name}: missing frontmatter")
+        else:
+            for line in block[1].splitlines():
+                item = re.fullmatch(r"([a-z-]+): ([^\n]+)", line)
+                if not item or item[1] in fields:
+                    errors.append(f"{folder.name}: unsupported/duplicate metadata line")
+                    continue
+                fields[item[1]] = item[2]
+            name = fields.get("name", "")
+            description = fields.get("description", "")
+            if name != folder.name or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) or len(name) > 64:
+                errors.append(f"{folder.name}: invalid name")
+            if name in names:
+                errors.append(f"{folder.name}: duplicate name")
+            names.add(name)
+            if not description or len(description) > 1024 or any(c in description for c in "<>\n"):
+                errors.append(f"{folder.name}: invalid description")
+            if set(fields) - {"name", "description", "license"}:
+                errors.append(f"{folder.name}: metadata outside this validator's supported subset")
+            # This collection uses plain, single-line YAML scalars only.
+            if any(": " in value or " #" in value or value[0] in "[{'\"&*!>|%@`" for value in fields.values()):
+                errors.append(f"{folder.name}: scalar needs full YAML validation")
+        ui = folder / "agents" / "openai.yaml"
+        if not ui.is_file():
+            errors.append(f"{folder.name}: missing UI metadata")
+        else:
+            strings = {}
+            for line in ui.read_text(encoding="utf-8").splitlines():
+                match = re.fullmatch(r"  ([a-z_]+): (\".*\")", line)
+                if match:
+                    try:
+                        strings[match[1]] = json.loads(match[2])
+                    except ValueError:
+                        errors.append(f"{folder.name}: malformed quoted UI value")
+            if not strings.get("display_name") or not 25 <= len(strings.get("short_description", "")) <= 64:
+                errors.append(f"{folder.name}: invalid UI labels")
+            prompt = strings.get("default_prompt")
+            if prompt is not None and f"${folder.name}" not in prompt:
+                errors.append(f"{folder.name}: default prompt lacks skill name")
+    files = [p for p in root.rglob("*") if p.is_file() and not {".git", ".local"}.intersection(p.relative_to(root).parts)]
+    for path in files:
+        if path.suffix not in {".md", ".yaml", ".sh"}:
+            continue
+        text = path.read_text(encoding="utf-8-sig")
+        label = path.relative_to(root)
+        if re.search(r"[A-Za-z]:[\\/]Users[\\/]|file:///|https?://[^\s/]+\.onrender\.com", text, re.I):
+            errors.append(f"{label}: private workstation/app reference")
+        if re.search(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{30,}|\bsk-[A-Za-z0-9]{32,}", text):
+            errors.append(f"{label}: possible credential")
+        if re.search(r"\[TODO:|\[INSERT[ _]|\bFIXME\b", text):
+            errors.append(f"{label}: unfinished scaffold")
+        if path.suffix != ".md":
+            continue
+        for target in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)", text):
+            target = target.strip().strip("<>")
+            parsed = urlsplit(target)
+            if parsed.scheme or target.startswith("#"):
+                continue
+            dest = (path.parent / unquote(parsed.path)).resolve()
+            if not dest.is_relative_to(root) or not dest.is_file():
+                errors.append(f"{label}: missing/outside local link {target}")
+            link_count += 1
+    return errors, len(names), link_count
+
+
+if __name__ == "__main__":
+    issues, count, links = validate(Path(__file__).resolve().parents[1])
+    for issue in issues:
+        print(issue)
+    print(f"{count} skills, {links} local links, {len(issues)} errors")
+    sys.exit(bool(issues))
