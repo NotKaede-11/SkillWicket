@@ -15,6 +15,8 @@ Look for contradictory prompt layers, stale facts reintroduced as current, self-
 
 For local inference, structured generation or transactional tool workflows, read [references/local-pipeline-checks.md](references/local-pipeline-checks.md) while following the failing request. It covers queue scope, validation/repair boundaries, checkpoint identity, offline claims and serialized consumer contracts. Load only when those mechanisms are involved.
 
+For slow tool calls or changes to a pre-execution hook, read [references/tool-dispatch-checks.md](references/tool-dispatch-checks.md). It covers timing comparisons, permission checks and choosing a direct authoring workflow.
+
 For each finding report the symptom, source location, confirmed mechanism, likely consequence and smallest useful verification or fix. Separate observed failures, plausible hypotheses and cleared paths. A passing schema test does not prove factual accuracy, and a configured hook does not prove host enforcement.
 
 For diagnosis requests, stop at evidence and a fix plan. When implementation is authorized, change the responsible layer and add a regression check; avoid stacking new prompt rules around a code defect. Use existing tests and the host's TDD skill when applicable. Remote model calls, live data changes and paid services retain their normal authorization boundaries.
