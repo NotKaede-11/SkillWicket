@@ -17,6 +17,11 @@ report. Consult deferred work when a candidate is rejected, retried or reassesse
 Use repository discovery instructions for code claims. Historical notes provide
 context, not proof of current binaries or a remote job's live state.
 
+Confirm that project-specific instructions apply to the current repository
+and task. For work that needs a handoff, use the established status entry
+point. If none exists, create a short project-local checklist with the goal,
+latest verified result, next action and evidence links.
+
 ## Update at meaningful milestones
 
 After implementation, package validation, result review or a decision, update
@@ -25,10 +30,10 @@ and limitations. Synchronize the plan and current status, then record the next
 unmet gate. Keep kit preparation, local verification, remote execution,
 acceptance and release readiness distinct.
 
-Preserve earlier decisions as history. Record rejected or deferred ideas with
-their evidence and the conditions for a meaningful retest. Use the host-supplied
-date and timezone. A running job needs a new entry only when its state or evidence
-changes materially.
+Preserve earlier decisions as history. Link rejected or deferred experiments
+to their original evidence and record the conditions for a meaningful retest.
+Use the host-supplied date and timezone. A running job needs a new entry only
+when its state or evidence changes materially.
 
 ## Keep conclusions traceable
 

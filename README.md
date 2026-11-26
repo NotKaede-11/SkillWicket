@@ -1,7 +1,7 @@
 # Skillspindle
 
-Reusable skills for coding agents: development, debugging, interface design
-and verification.
+Reusable skills for coding agents covering development, debugging, interface
+design, research and verification.
 
 Each skill has a Markdown entrypoint at `skills/<name>/SKILL.md`. Supporting
 references are bundled with the skill and loaded only when relevant.
@@ -21,11 +21,34 @@ references are bundled with the skill and loaded only when relevant.
 | [Agent architecture audit](skills/agent-architecture-audit/SKILL.md) | Trace failures across an agent application's actual pipeline |
 | [Diagnosing bugs](skills/diagnosing-bugs/SKILL.md) | Reproduce failures and verify corrections at the failing boundary |
 | [Development log](skills/development-log/SKILL.md) | Keep plans, decisions, test evidence and handoffs consistent |
+| [Task skill router](skills/task-skill-router/SKILL.md) | Select available skills by phase and check public release readiness |
+| [Cook](skills/cook/SKILL.md) | Iterate with a fixed rubric and a bounded verification loop |
+| [Motion graphics](skills/motion-graphics/SKILL.md) | Choose and verify motion, 3D and launch-film workflows |
+| [Logo design](skills/logo-design/SKILL.md) | Design and verify original marks at practical sizes |
+| [Frontend design](skills/frontend-design/SKILL.md) | Build a visual direction grounded in the subject and audience |
+| [Frontend accessibility](skills/frontend-a11y/SKILL.md) | Verify semantic, keyboard and focus behavior in React interfaces |
+| [Web interface guidelines](skills/web-design-guidelines/SKILL.md) | Review frontend source against a published checklist |
+| [Web design evidence](skills/web-design-evidence/SKILL.md) | Gather references, map brand tokens and check rendered UI |
+| [Security review](skills/security-review/SKILL.md) | Inspect application trust and permission boundaries |
+| [Blast radius](skills/blast-radius/SKILL.md) | Test assumptions about shared contracts and downstream behavior |
+| [Codebase memory](skills/codebase-memory/SKILL.md) | Trace code structure using graph coverage and source evidence |
+| [Local memory](skills/local-memory/SKILL.md) | Recall durable preferences and decisions through optional local text search |
+| [Hindsight](skills/hindsight/SKILL.md) | Explicitly review and record durable project lessons |
+| [Neo Source Evidence Lookup](skills/neo-source-evidence-lookup/SKILL.md) | Find a phrase with its primary-source context |
+| [Neo Engine Release Assets](skills/neo-chess-engine-release-assets/SKILL.md) | Locate official builds and published checksums |
+| [Neo GitHub Revision Files](skills/neo-github-revision-files/SKILL.md) | Pin source links to a resolved repository commit |
+| [Neo Chess Rating Row](skills/neo-chess-rating-row/SKILL.md) | Read version-specific ratings with their test pool |
+| [Neo Primary Source Comparison](skills/neo-primary-source-comparison/SKILL.md) | Compare authoritative claims with version context |
+
+Browser workflows require connected BrowserOS Neo tools. Saved fast flows are
+optional; the portable instructions include agent-guided fallbacks. Rating
+lookup and source comparison intentionally require agent review.
 
 ## Use
 
-Browse the table above and select a skill for your task. Each folder is
-self-contained; the collection requires no installer or running service.
+Browse the table above and select a skill for your task. Each folder contains
+its workflow and local references. Tool-specific workflows use the relevant
+host connection when available.
 
 Copy the selected **whole skill folder**, including its references, metadata,
 scripts and license when present, into your agent's skills directory. For Codex
@@ -33,8 +56,10 @@ this is normally `~/.codex/skills/<name>/`. Back up an existing skill before
 replacing it. A fresh chat may be needed for discovery to update.
 
 Invoke a skill with `$skill-name`, or let the host select it from its description.
-Install only the skills relevant to your workflow. Skills provide instructions;
-they do not install tools, plugins, services or background monitors.
+Invoke manual-only skills such as `$hindsight` explicitly. Install only the
+skills relevant to your workflow. The router's
+[source guide](skills/task-skill-router/references/november-2026-sources.md)
+covers optional integrations such as Impeccable and the UI UX Pro Max catalog.
 
 ## Validation and credits
 
@@ -52,6 +77,3 @@ the scope and limits of those checks.
 Newly authored material is available under the [MIT license](LICENSE).
 Included adaptations retain their upstream copyright notices and licenses;
 see [third-party notices](THIRD_PARTY_NOTICES.md).
-
-Upstream credits: **Affaan Mustafa / ECC**, **Huang richao / agchk**
-(`oh-my-agent-check` origin) and **Matt Pocock / skills**.

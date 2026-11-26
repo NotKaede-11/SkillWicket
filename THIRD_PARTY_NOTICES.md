@@ -8,6 +8,14 @@ listed below retain their own upstream copyright notices and license terms.
 | `skills/agent-architecture-audit/` | [Affaan Mustafa / affaan-m/ECC](https://github.com/affaan-m/ECC/blob/8321021c54d670126ce3b2969d5deb880b4b0c2a/skills/agent-architecture-audit/SKILL.md) | [MIT, Affaan Mustafa](skills/agent-architecture-audit/LICENSE) |
 | Earlier origin of `agent-architecture-audit`, declared by ECC as `oh-my-agent-check` | [Huang richao / agchk](https://pypi.org/project/agchk/1.2.6/) | [MIT, Huang richao](skills/agent-architecture-audit/ORIGIN_LICENSE) |
 | `skills/diagnosing-bugs/`, including its optional HITL shell template | [Matt Pocock / mattpocock/skills](https://github.com/mattpocock/skills/tree/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/engineering/diagnosing-bugs) | [MIT, Matt Pocock](skills/diagnosing-bugs/LICENSE) |
+| `skills/cook/` | [Leon Lin / Cook](https://github.com/Leonxlnx/cook/tree/b23cac6fd9439dfddcab61b14808e7bf72549b46) | [MIT, Leon Lin](skills/cook/LICENSE) |
+| `skills/logo-design/` | [kaankiziltug / Logo Design Skill](https://github.com/kaankiziltug/logo-design-skill/tree/e9eaddc07895575253d6663320354a708f53e955) | [MIT, kaankiziltug](skills/logo-design/LICENSE) |
+| `skills/frontend-design/` | [Anthropic / frontend-design](https://github.com/anthropics/skills/tree/33375500bcea98d610eb30ce10ac4e59b89c390d/skills/frontend-design) | [Apache-2.0](skills/frontend-design/LICENSE.txt) |
+| `skills/frontend-a11y/` | [ECC / Frontend Accessibility Patterns](https://github.com/affaan-m/ECC/tree/8321021c54d670126ce3b2969d5deb880b4b0c2a/skills/frontend-a11y) | [MIT, Affaan Mustafa](skills/frontend-a11y/LICENSE) |
+| `skills/web-design-guidelines/` and its pinned checklist | [Vercel Labs / Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines/tree/e3d624baaf29dc1fc645aff3e38f03e564d2d6b1) | [MIT, Vercel Labs](skills/web-design-guidelines/LICENSE) |
+| `skills/security-review/` | [ECC / security-review](https://github.com/affaan-m/ECC/tree/e482e579415fde18357cafce70f177ae19fd7f03/skills/security-review) | [MIT, Affaan Mustafa](skills/security-review/LICENSE) |
+| `skills/blast-radius/` | Tim Harris / Click AI, revision `a9317e03733da7f54b5da0eaa8edcb2697495cf5`, with earlier credit to Lauren Tan / pstack | [MIT, Tim Harris](skills/blast-radius/LICENSE) |
+| `skills/hindsight/` | [EfficientStreet / hindsight](https://github.com/EfficientStreet/hindsight/tree/d43d7282058b41d31110be47612623ab2cc3eeb5) | [MIT, SomewhereSimulated](skills/hindsight/LICENSE) |
 
 ## Adaptations
 
@@ -16,6 +24,14 @@ diagnosis, evidence boundaries and conditional local-pipeline checks. The
 debugging skill preserves its upstream workflow and optional helper, with host
 integration and runtime-boundary guidance added. These adaptations do not claim
 ownership of the upstream workflows.
+
+Cook, Logo Design and Blast Radius were adapted to standalone workflows.
+Frontend Accessibility Patterns were condensed into implementation checks.
+Web Interface Guidelines include an offline checklist with a host-neutral
+entrypoint. The security review is scoped to defensive application review.
+Hindsight retains explicit-only invocation and writes project lessons when
+requested. The design and motion references link external material for study.
+Their referenced assets and tooling remain with their respective projects.
 
 ## Earlier origin record
 

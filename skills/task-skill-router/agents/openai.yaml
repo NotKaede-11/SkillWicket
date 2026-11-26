@@ -1,0 +1,7 @@
+interface:
+  display_name: "Task Skill Router"
+  short_description: "Automatically chooses the right skills for a task"
+  default_prompt: "Use $task-skill-router to choose and sequence the best available skills for this software task."
+
+policy:
+  allow_implicit_invocation: true

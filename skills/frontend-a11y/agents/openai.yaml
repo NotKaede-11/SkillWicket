@@ -1,0 +1,5 @@
+interface:
+  display_name: "Frontend A11Y"
+  short_description: "Task-focused frontend a11y guidance"
+policy:
+  allow_implicit_invocation: true

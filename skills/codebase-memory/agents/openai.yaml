@@ -1,0 +1,3 @@
+interface:
+  display_name: "Codebase Memory"
+  short_description: "Trace code structure with graph evidence"

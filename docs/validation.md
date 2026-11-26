@@ -8,9 +8,10 @@ folder/name identity, UI labels and prompt names, local Markdown links,
 unfinished scaffold markers and selected private-path/credential patterns.
 Ignored local files and Git metadata are outside its scope.
 
-The collection contains 11 skill folders. Metadata, links and public filenames
-are checked after edits. The validator has also been exercised against disposable
-copies containing a broken reference, private path, unfinished marker and
+The validator reports the current skill and local link counts. Metadata,
+links and public filenames are checked after edits. The validator has also
+been exercised against disposable copies containing a broken reference,
+private path, unfinished marker and
 incorrect skill name; each defect was detected.
 
 This is a collection-specific check, not a general YAML parser. More complex
