@@ -1,0 +1,6 @@
+interface:
+  display_name: "Neo Authenticated Inbox Digest"
+  short_description: "Read-only triage of a signed-in dashboard or inbox"
+  default_prompt: "Use $neo-authenticated-inbox-digest for the matching BrowserOS Neo workflow."
+policy:
+  allow_implicit_invocation: true

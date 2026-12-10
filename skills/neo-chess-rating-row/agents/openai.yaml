@@ -1,6 +1,0 @@
-interface:
-  display_name: "Neo Chess Rating Row"
-  short_description: "Read version-specific ratings with their test pool"
-  default_prompt: "Use $neo-chess-rating-row for the relevant browser evidence task."
-policy:
-  allow_implicit_invocation: true

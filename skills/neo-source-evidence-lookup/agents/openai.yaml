@@ -1,6 +1,6 @@
 interface:
   display_name: "Neo Source Evidence Lookup"
-  short_description: "Find a phrase with its primary-source context"
-  default_prompt: "Use $neo-source-evidence-lookup for the relevant browser evidence task."
+  short_description: "Find a literal phrase on a source page with excerpts"
+  default_prompt: "Use $neo-source-evidence-lookup for the matching BrowserOS Neo workflow."
 policy:
   allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Neo Ecommerce Fact Check"
+  short_description: "Compare visible product facts against JSON-LD structured data"
+  default_prompt: "Use $neo-ecommerce-fact-check for the matching BrowserOS Neo workflow."
+policy:
+  allow_implicit_invocation: true

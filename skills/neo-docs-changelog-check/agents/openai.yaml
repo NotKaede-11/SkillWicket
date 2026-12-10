@@ -1,0 +1,6 @@
+interface:
+  display_name: "Neo Docs Changelog Check"
+  short_description: "Check 2-4 official docs or changelogs for version changes"
+  default_prompt: "Use $neo-docs-changelog-check for the matching BrowserOS Neo workflow."
+policy:
+  allow_implicit_invocation: true

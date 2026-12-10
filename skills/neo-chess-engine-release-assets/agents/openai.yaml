@@ -1,6 +1,0 @@
-interface:
-  display_name: "Neo Engine Release Assets"
-  short_description: "Locate official builds and published checksums"
-  default_prompt: "Use $neo-chess-engine-release-assets for the relevant browser evidence task."
-policy:
-  allow_implicit_invocation: true

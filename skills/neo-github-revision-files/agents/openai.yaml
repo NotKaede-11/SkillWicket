@@ -1,6 +1,6 @@
 interface:
   display_name: "Neo GitHub Revision Files"
-  short_description: "Pin source links to a resolved repository commit"
-  default_prompt: "Use $neo-github-revision-files for the relevant browser evidence task."
+  short_description: "Resolve a GitHub tag or branch to commit-pinned URLs"
+  default_prompt: "Use $neo-github-revision-files for the matching BrowserOS Neo workflow."
 policy:
   allow_implicit_invocation: true

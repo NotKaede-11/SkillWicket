@@ -1,30 +1,17 @@
 ---
 name: neo-github-revision-files
-description: Resolve a public GitHub tag or branch to a full commit and construct pinned links for selected source or notice paths.
+description: Resolve a public GitHub tag or branch to a full 40-character commit hash in one BrowserOS Neo run call and build commit-pinned blob URLs.
 license: MIT
 ---
 
-Use to keep source comparisons on an exact revision. Reading the files is
-a separate evidence step; constructed links are not existence or content checks.
+Use to pin a moving branch or tag to its exact 40-character commit SHA and construct reproducible file links.
 
-## Saved command
+## Workflow
 
-With connected BrowserOS Neo tools, call `run_skill` with name
-`neo-github-revision-files` and string inputs `repoUrl`, `revision` and
-`paths`. Supply one to four relative paths separated by commas or newlines.
-The result includes the full commit and `filesJson`, whose entries are marked
-`not_opened`. Parse the JSON before presenting the links.
+1. Call `mark_skill_run` with `name: "neo-github-revision-files"` if supported.
+2. In one `run` call, open the supplied GitHub tree or commit URL via `browser.open(url)`, extract the full 40-character commit SHA via `page.read()` or `page.evaluateInPage()`, construct commit-pinned blob URLs for the requested relative paths (marked unopened), and close the tab in `try / finally` with `page.close()`.
+3. Return the full commit SHA and pinned URLs, noting that file contents require separate inspection.
 
-On `needs_agent`, continue from the supplied state. On refusal or unavailable
-fast execution, call `mark_skill_run` if supported and use the manual workflow.
+## Guardrails
 
-## Manual workflow
-
-Use `browser.open` on the repository's tree/revision page, then
-`page.snapshot()` and `page.read()` to observe its full commit link. Build
-blob links from that observed commit and the supplied relative paths. If the
-commit cannot be confirmed, report it unresolved rather than treating an
-input hash or moving branch as independently verified.
-
-Keep file content, compatibility and redistribution findings separate from
-revision resolution. This workflow neither clones repositories nor downloads files.
+- Keep this shortcut focused on commit pinning; inspect file contents separately before making implementation or license claims.

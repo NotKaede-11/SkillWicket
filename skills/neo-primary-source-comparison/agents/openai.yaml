@@ -1,6 +1,6 @@
 interface:
   display_name: "Neo Primary Source Comparison"
-  short_description: "Compare authoritative claims with version context"
-  default_prompt: "Use $neo-primary-source-comparison for the relevant browser evidence task."
+  short_description: "Compare technical or policy claims across 2-5 primary URLs"
+  default_prompt: "Use $neo-primary-source-comparison for the matching BrowserOS Neo workflow."
 policy:
   allow_implicit_invocation: true

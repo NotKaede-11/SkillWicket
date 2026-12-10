@@ -37,15 +37,22 @@ references are bundled with the skill and loaded only when relevant.
 | [Codebase memory](skills/codebase-memory/SKILL.md) | Trace code structure using graph coverage and source evidence |
 | [Local memory](skills/local-memory/SKILL.md) | Recall durable preferences and decisions through optional local text search |
 | [Hindsight](skills/hindsight/SKILL.md) | Explicitly review and record durable project lessons |
-| [Neo Source Evidence Lookup](skills/neo-source-evidence-lookup/SKILL.md) | Find a phrase with its primary-source context |
-| [Neo Engine Release Assets](skills/neo-chess-engine-release-assets/SKILL.md) | Locate official builds and published checksums |
-| [Neo GitHub Revision Files](skills/neo-github-revision-files/SKILL.md) | Pin source links to a resolved repository commit |
-| [Neo Chess Rating Row](skills/neo-chess-rating-row/SKILL.md) | Read version-specific ratings with their test pool |
-| [Neo Primary Source Comparison](skills/neo-primary-source-comparison/SKILL.md) | Compare authoritative claims with version context |
+| [Neo Responsive UI QA](skills/neo-responsive-ui-qa/SKILL.md) | Desktop and mobile UI QA screenshots, overflow, assets and interactive refs |
+| [Neo Public Launch Audit](skills/neo-public-launch-audit/SKILL.md) | Parallel SEO and discoverability audit across robots, sitemap, canonicals and JSON-LD |
+| [Neo Brand Token Extract](skills/neo-brand-token-extract/SKILL.md) | Extract rendered fonts, palette, radii, shadows, spacing and CSS variables |
+| [Neo Reference Batch Capture](skills/neo-reference-batch-capture/SKILL.md) | Capture 2-5 visual reference sites in parallel with layout and typography notes |
+| [Neo Site Health Sweep](skills/neo-site-health-sweep/SKILL.md) | Sweep a preview or live site for broken links, images, landmarks and labels |
+| [Neo Flow Smoke Test](skills/neo-flow-smoke-test/SKILL.md) | Multi-step interactive form or UI flow test using refs, waitForText and diff |
+| [Neo Authenticated Inbox Digest](skills/neo-authenticated-inbox-digest/SKILL.md) | Read-only triage of unread or pending items in a signed-in dashboard or inbox |
+| [Neo Docs Changelog Check](skills/neo-docs-changelog-check/SKILL.md) | Parallel version, breaking-change and deprecation check across 2-4 official docs |
+| [Neo Ecommerce Fact Check](skills/neo-ecommerce-fact-check/SKILL.md) | Verify rendered product price, stock and variants against JSON-LD structured data |
+| [Neo Source Evidence Lookup](skills/neo-source-evidence-lookup/SKILL.md) | Find a literal phrase on a primary source with nearby excerpts |
+| [Neo GitHub Revision Files](skills/neo-github-revision-files/SKILL.md) | Pin a GitHub tag or branch to a full commit hash and blob URLs |
+| [Neo Primary Source Comparison](skills/neo-primary-source-comparison/SKILL.md) | Compare claims across 2-5 primary sources in parallel with dates and versions |
 
-Browser workflows require connected BrowserOS Neo tools. Saved fast flows are
-optional; the portable instructions include agent-guided fallbacks. Rating
-lookup and source comparison intentionally require agent review.
+Browser workflows require connected BrowserOS Neo tools (via `run` and
+`mark_skill_run`). Each `neo-*` skill runs in a single bounded `run` call with
+`Promise.all` parallelism where helpful and automatic cleanup of temporary tabs.
 
 ## Use
 
