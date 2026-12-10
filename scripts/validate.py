@@ -78,7 +78,7 @@ def validate(root):
             errors.append(f"{label}: possible credential")
         if re.search(r"\[TODO:|\[INSERT[ _]|\bFIXME\b", text):
             errors.append(f"{label}: unfinished scaffold")
-        if path.suffix != ".md":
+        if path.suffix != ".md" or ("assets" in path.parts and "templates" in path.parts):
             continue
         for target in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)", text):
             target = target.strip().strip("<>")

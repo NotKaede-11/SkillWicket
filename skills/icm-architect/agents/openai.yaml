@@ -1,0 +1,3 @@
+interface:
+  display_name: "ICM Architect"
+  short_description: "Structure folders and repos for AI agent workflows"

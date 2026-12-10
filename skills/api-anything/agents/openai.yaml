@@ -1,0 +1,3 @@
+interface:
+  display_name: "API Anything"
+  short_description: "Query public websites via HTTP requests or site APIs"

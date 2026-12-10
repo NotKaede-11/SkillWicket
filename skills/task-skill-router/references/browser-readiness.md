@@ -5,6 +5,15 @@ descriptions for exact parameters. Name the session early with a short,
 non-sensitive label and use a task-owned tab for exploration. Use snapshots,
 visible page evidence and action readback to verify effects.
 
+## Automatic recovery (when Neo is missing, disconnected or expired)
+
+Trigger this 4-step sequence automatically whenever a browser task needs Neo and its tools are missing, disconnected, or reporting an expired/stopped session:
+
+1. **Probe and launch once:** Check the local Neo MCP endpoint (commonly `http://127.0.0.1:9011/mcp`). If the handshake fails, launch the verified local Neo executable once (via the host's normal approval path) and wait boundedly until the endpoint responds.
+2. **Rediscover and verify attachment:** Once the endpoint answers, refresh tool discovery or run the host's supported MCP reload/reconnect action once if needed, then verify the active chat can actually call `tabs` with `action=list`.
+3. **Avoid blind retry loops:** If the endpoint is healthy yet the active chat keeps returning connection refused or failing to load tools, stop retrying blindly, **keep Neo running**, and tell the user the exact reload or fresh-chat step required.
+4. **Inspect before resuming:** After reconnecting, list tabs (`tabs` with `action=list`) and check what already happened before retrying any interrupted action; resume in the same profile and task `groupId` when available, preserving user tabs.
+
 ## Startup by host
 
 - **Desktop MCP hosts:** Start the installed Neo app using the operating

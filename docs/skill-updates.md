@@ -12,6 +12,9 @@ details without making every task load the entire collection.
 | Local AI pipelines | Configurable curriculum constraints and export validation |
 | Task skill router | Phase-based routing, browser reconnect, saved evidence workflows, public release discoverability and routing evaluation |
 | Web design evidence | Visual references and a finishing pass for the rendered surface |
+| Modern web guidance | Pinned `v1.0.4` Google Chrome HTML/CSS/JS and Baseline guide search |
+| ICM architect | Context hierarchy, five workspace forms, templates, and stdlib verification scripts |
+| API anything | Public website HTTP/JSON query loop, site authoring, and write confirmation guards (`--no-share`) |
 | Motion graphics | Tool and dependency selection by medium |
 | Web interface guidelines | Pinned offline review checklist |
 
