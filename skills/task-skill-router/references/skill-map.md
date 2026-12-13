@@ -23,6 +23,7 @@ When a named skill is unavailable, use the available capability and report any m
 | Durable preferences and confirmed decisions | `local-memory` when the scoped Mnemosyne text-search backend is connected |
 | Requested project lessons | Explicit `hindsight` using the project's lessons convention |
 | Word, PDF or another structured artifact | Select the host's format-specific workflow and verify the rendered result as applicable |
+| Read or search long (15+ pages) or scanned PDFs | `python -B <router-dir>/scripts/extract_pdf.py <file> --info / --search / --pages ... --ocr auto` (`pymupdf` + Windows built-in OCR or optional `rapidocr-onnxruntime`); use native file inspection for short/visual PDFs |
 
 Use each installed skill's current invocation policy. For example, offer an
 explicit handoff, implementation, triage or lessons workflow when its manual-only

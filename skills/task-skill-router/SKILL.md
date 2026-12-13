@@ -14,7 +14,7 @@ description: Select and sequence available skills for multi-skill work, phase ch
 
 - Small edits need a targeted check. Features and consequential changes need focused tests of the affected behavior. Material UI changes need live checks of the affected flow at representative sizes when a browser is available. For substantial work with checkable acceptance criteria and several rounds, use `cook`.
 - Apply project-specific skills only when both the repository and task match. For multi-session work, use the project's active status page, plan or checklist and follow any successor links. Update it at a meaningful milestone within the requested scope. Create a short project-local checklist only when a handoff needs one and no equivalent exists. Record the goal, latest verified result, next action and evidence links. Preserve links to rejected experiments and the conditions for a meaningful retest.
-- Edit ordinary source and text files directly. Use scripts for structured formats, repeatable transformations, bulk work or verification where they help. Follow format-specific generation and rendering steps for artifacts and verify the result.
+- Edit ordinary source and text files directly. Use scripts for structured formats, repeatable transformations, bulk work or verification where they help. Follow format-specific generation and rendering steps for artifacts and verify the result. For short or visual PDFs (<= 15 pages, diagrams, handwriting), use native host file inspection; for long (15+ pages) or scanned PDFs, run `python -B <router-dir>/scripts/extract_pdf.py <file> --info / --search / --pages ... --ocr auto` first and inspect visual pages selectively.
 
 ## Conditional checks
 

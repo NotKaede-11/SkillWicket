@@ -82,6 +82,7 @@ All skills degrade gracefully when an optional tool is absent, but connecting th
 | **Codebase Memory MCP** | `codebase-memory`, `task-skill-router` | AST codebase knowledge graph for architecture, callers, and impact tracing | Always check index coverage and fall back to source reads on partial/unindexed files |
 | **Mnemosyne (local SQLite)** | `local-memory` | Scoped cross-session preferences and confirmed project decisions | Keep local-only; separate user preferences from per-project banks; no transcript dumps |
 | **[OpenUI](https://github.com/thesysdev/openui)** | `task-skill-router` *(project stack)* | Streaming generative UI components (charts, forms, tables) for AI chat/copilot web apps you build | Project dependency (`@openuidev/cli`), not installed as a global skill |
+| **[PyMuPDF](https://pymupdf.readthedocs.io/)** *(optional `extract_pdf.py`)* | `task-skill-router` (`scripts/extract_pdf.py`) | Instant text extraction, `--search`, and `--pages` slicing on long (15+ page) or scanned PDFs | `python -m pip install --user pymupdf`; automatically falls back to Windows built-in offline OCR (`Windows.Media.Ocr`) or optional `rapidocr-onnxruntime` on scanned pages |
 | **[Impeccable](https://github.com/pbakaus/impeccable)** & **[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)** | `task-skill-router`, `frontend-design` | Focused UI refinement playbooks and searchable local palette/type/chart catalog | See [source guide](skills/task-skill-router/references/november-2026-sources.md) |
 
 ## Validation and credits
