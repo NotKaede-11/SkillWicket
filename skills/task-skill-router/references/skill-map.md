@@ -36,6 +36,18 @@ When a named skill is unavailable, use the available capability and report any m
 | GitHub issues, PRs, releases, API | `gh` | Browser scraping or manual `curl` |
 | JSON filtering / shaping in shell | `jq` | Ad-hoc Python one-liners |
 
+## Native-stack verification & fast static gates (avoid throwaway Python scratch scripts)
+
+Run a fast native static/syntax gate first (catches typos/type errors in <2s, never replaces functional tests), then verify in the target stack's native runner:
+
+| Stack / target | Fast static gate -> native verifier | Guardrail |
+| --- | --- | --- |
+| JS / TS / React / Next.js | `tsc --noEmit` -> repo's runner (`vitest` / `jest`) or built-in `node --test` + BrowserOS Neo QA | Match the repo's existing runner; run browser QA for layout/interaction changes, not trivial copy edits |
+| C / C++ / Rust binaries | `cargo check` / compiler build -> native binary checks (`ctest`, `cargo test`, domain bench/smoke runners) | Keep Python for high-level data/stats analysis, plotting, and batch orchestration |
+| HTML / CSS / UI / Sites | Markup/lint check -> BrowserOS Neo 1-call QA (`neo-responsive-ui-qa`, `neo-site-health-sweep`, `neo-flow-smoke-test`) | Skip browser startup for 1-line text typos |
+| Standalone JS / shell / SQLite / configs | Native parser/runtime (`node --test`, PowerShell `Parser::ParseFile`, `sqlite3`, `jq`, `rg`, `git diff`) | Use native tools for quick checks; keep real Python validators for complex multi-file schema/hash invariants |
+| Python repos & existing harnesses | `python -B -m py_compile` -> `pytest` / `unittest` (`-x -q` single file while iterating) | Always run the full affected suite once before finishing so cross-file regressions aren't missed |
+
 Use each installed skill's current invocation policy. For example, offer an
 explicit handoff, implementation, triage or lessons workflow when its manual-only
 setting applies. Follow the task's authorization for any resulting operations.
