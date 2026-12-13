@@ -1,0 +1,4 @@
+interface:
+  display_name: "Colab Long Training"
+  short_description: "Resumable multi-hour GPU training on Google Colab Pro"
+  default_prompt: "Use $colab-long-training to structure a resumable Colab Pro GPU run."

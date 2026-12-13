@@ -11,9 +11,21 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 
+def iter_skill_folders(root):
+    roots = [root / "skills"]
+    optional_root = root / "optional"
+    if optional_root.is_dir():
+        roots.extend(sorted(p for p in optional_root.iterdir() if p.is_dir()))
+    folders = []
+    for base in roots:
+        if base.is_dir():
+            folders.extend(sorted(p for p in base.iterdir() if p.is_dir()))
+    return folders
+
+
 def validate(root):
     errors = []
-    folders = sorted((root / "skills").iterdir())
+    folders = iter_skill_folders(root)
     names = set()
     link_count = 0
     for folder in folders:

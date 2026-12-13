@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Actions Cloud Cron"
+  short_description: "Turn a local CLI job into a gated GitHub Actions cloud cron"
+  default_prompt: "Use $github-actions-cloud-cron to turn this CLI job into a gated Actions runner."

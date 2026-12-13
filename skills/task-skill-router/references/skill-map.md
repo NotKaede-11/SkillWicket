@@ -24,6 +24,8 @@ When a named skill is unavailable, use the available capability and report any m
 | Requested project lessons | Explicit `hindsight` using the project's lessons convention |
 | Word, PDF or another structured artifact | Select the host's format-specific workflow and verify the rendered result as applicable |
 | Read or search long (15+ pages) or scanned PDFs | `python -B <router-dir>/scripts/extract_pdf.py <file> --info / --search / --pages ... --ocr auto` (`pymupdf` + Windows built-in OCR or optional `rapidocr-onnxruntime`); use native file inspection for short/visual PDFs |
+| Multi-hour resumable Google Colab Pro GPU training | Optional `colab-long-training` (CPU pre-staging, normal user tab, `\r` log filtering, `timeout=None`, `nvidia-smi` verify) |
+| Turn a local CLI job into a `$0/mo` 24/7 GitHub Actions cron + remote control | Optional `github-actions-cloud-cron` (zero-secret push + `gh secret set`, gated `vars.AUTO_RESTART_ENABLED` cron) |
 
 ## Fast local CLIs (prefer when installed; always respect project lockfiles)
 
