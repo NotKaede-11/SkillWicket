@@ -25,6 +25,17 @@ When a named skill is unavailable, use the available capability and report any m
 | Word, PDF or another structured artifact | Select the host's format-specific workflow and verify the rendered result as applicable |
 | Read or search long (15+ pages) or scanned PDFs | `python -B <router-dir>/scripts/extract_pdf.py <file> --info / --search / --pages ... --ocr auto` (`pymupdf` + Windows built-in OCR or optional `rapidocr-onnxruntime`); use native file inspection for short/visual PDFs |
 
+## Fast local CLIs (prefer when installed; always respect project lockfiles)
+
+| Operation | Prefer | Over |
+| --- | --- | --- |
+| Python packages, venvs, ephemeral runs | `uv` (`uv pip`, `uv venv`, `uv run`) | `pip` / `python -m venv` (keep existing Poetry/uv/pip lockfiles intact) |
+| Recursive text / code search | `rg` | `grep -r` / `Select-String` |
+| Recursive file discovery | `fd` | `find` / `Get-ChildItem -Recurse` |
+| Node installs (no conflicting lockfile) | `pnpm` | `npm` (keep `npm` if `package-lock.json` is committed) |
+| GitHub issues, PRs, releases, API | `gh` | Browser scraping or manual `curl` |
+| JSON filtering / shaping in shell | `jq` | Ad-hoc Python one-liners |
+
 Use each installed skill's current invocation policy. For example, offer an
 explicit handoff, implementation, triage or lessons workflow when its manual-only
 setting applies. Follow the task's authorization for any resulting operations.
