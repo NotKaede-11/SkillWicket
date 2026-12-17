@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Review application security when implementing or auditing authentication, authorization, uploads, payments, API trust boundaries or sensitive-data handling. Complements standards/spec code review; not a mandatory audit of every routine edit.
+description: Audit application security for auth, authorization, uploads, payments, API trust boundaries, or sensitive data. Skip routine edits without security scope.
 license: MIT
 ---
 

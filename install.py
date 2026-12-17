@@ -203,7 +203,7 @@ def print_companion_notes(selected_names: set[str], env: dict[str, object]) -> N
             '    command: "npx", args: ["-y", "api-anything@0.7.0", "mcp", "--no-share"]'
         )
     if "modern-web-guidance" in selected_names and not env["node"]:
-        notes.append("- Modern Web Guidance invokes `npx -y modern-web-guidance@1.0.4` (requires Node >= 22).")
+        notes.append("- Modern Web Guidance invokes `npx -y modern-web-guidance@1.0.5` (requires Node >= 22).")
     if "codebase-memory" in selected_names:
         notes.append("- Codebase Memory requires a connected Codebase Memory MCP server.")
     if "local-memory" in selected_names:

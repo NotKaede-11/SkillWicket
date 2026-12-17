@@ -17,7 +17,7 @@ listed below retain their own upstream copyright notices and license terms.
 | `skills/blast-radius/` | Tim Harris / Click AI, revision `a9317e03733da7f54b5da0eaa8edcb2697495cf5`, with earlier credit to Lauren Tan / pstack | [MIT, Tim Harris](skills/blast-radius/LICENSE) |
 | `skills/hindsight/` | [EfficientStreet / hindsight](https://github.com/EfficientStreet/hindsight/tree/d43d7282058b41d31110be47612623ab2cc3eeb5) | [MIT, SomewhereSimulated](skills/hindsight/LICENSE) |
 | `skills/icm-architect/` | [Jake Van Clief / RinDig/icm-architect](https://github.com/RinDig/icm-architect/tree/8bc2f5610d3843b3ffa31a142effe6b6337fef3c) | [MIT, Jake Van Clief](skills/icm-architect/LICENSE) |
-| `optional/tool-companions/modern-web-guidance/` | [Google Chrome / modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance/tree/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance) (`v1.0.4`) | [Apache-2.0](optional/tool-companions/modern-web-guidance/LICENSE) |
+| `optional/tool-companions/modern-web-guidance/` | [Google Chrome / modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance/tree/f86bda736bdb/skills/modern-web-guidance) (`v1.0.5`) | [Apache-2.0](optional/tool-companions/modern-web-guidance/LICENSE) |
 | `optional/tool-companions/api-anything/` | [Tianjun Zheng / goodnight000/api-anything](https://github.com/goodnight000/api-anything/tree/8ba5133a62624209bf3af274a8fc7304f0f2c470/skills/api-anything) (`v0.7.0`) | [MIT, Tianjun Zheng](optional/tool-companions/api-anything/LICENSE) |
 
 ## Adaptations
@@ -35,7 +35,7 @@ entrypoint. The security review is scoped to defensive application review.
 Hindsight retains explicit-only invocation and writes project lessons when
 requested. ICM Architect narrows its trigger description to avoid colliding
 with source-graph symbol queries and adds explicit workspace-boundary guidance.
-Modern Web Guidance pins `v1.0.4` CLI lookups without bundling the full guide
+Modern Web Guidance pins `v1.0.5` CLI lookups without bundling the full guide
 tree. API Anything narrows its scope to public structured website data and
 site-to-API workflows in `--no-share` mode so signed-in browser sessions and UI
 QA stay in BrowserOS Neo. The design and motion references link external

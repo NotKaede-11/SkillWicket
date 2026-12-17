@@ -117,7 +117,7 @@ Works out of the box on any coding-agent host with zero extra MCP servers or app
 | Skill | Companion tool | Purpose |
 | --- | --- | --- |
 | [API anything](optional/tool-companions/api-anything/SKILL.md) | [API Anything](https://github.com/goodnight000/api-anything) `v0.7.0` (`--no-share`) | Direct HTTP/JSON public site data lookups without a browser |
-| [Modern web guidance](optional/tool-companions/modern-web-guidance/SKILL.md) | [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) `v1.0.4` | Official Chrome HTML/CSS/JS and Baseline browser support CLI |
+| [Modern web guidance](optional/tool-companions/modern-web-guidance/SKILL.md) | [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) `v1.0.5` | Official Chrome HTML/CSS/JS and Baseline browser support CLI |
 | [Codebase memory](optional/tool-companions/codebase-memory/SKILL.md) | Codebase Memory MCP | AST graph discovery, call tracing, and impact analysis with source fallback |
 | [Local memory](optional/tool-companions/local-memory/SKILL.md) | Mnemosyne (local SQLite) | Scoped cross-session preferences and confirmed project decisions |
 

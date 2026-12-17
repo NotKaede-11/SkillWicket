@@ -1,6 +1,6 @@
 ---
 name: icm-architect
-description: Design a repeating process into an ICM folder-based agent workspace, or audit and reorganize a messy folder, repo, or vault for AI agents. Skip for code symbol queries or pure AGENTS.md docs.
+description: Structure repeating agent workflows or reorganize messy repos/vaults into ICM stages, shelves, and contracts. Skip code symbol queries or pure AGENTS.md.
 license: MIT
 ---
 

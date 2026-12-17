@@ -1,6 +1,6 @@
 ---
 name: api-anything
-description: Fetch structured public data from a website through its underlying HTTP or JSON requests via a shared catalog or learned operation, or turn a public site into an API. Keep signed-in flows, visual UI QA, and saved Neo evidence in BrowserOS Neo.
+description: Fetch structured public site data via HTTP/JSON (catalog or learned ops) or turn a public site into an API. Keep signed-in/visual flows in BrowserOS Neo.
 license: MIT
 ---
 

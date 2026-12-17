@@ -1,12 +1,12 @@
 ---
 name: modern-web-guidance
-description: Search official Google Chrome modern web platform guides for HTML, CSS, client-side JS, forms, popovers and dialogs, view transitions, scroll animations, accessibility, CWV performance, and browser Baseline support before writing custom workarounds.
+description: Search official Google Chrome web platform guides (HTML, CSS, client JS, dialogs/popovers, forms, a11y, CWV, Baseline) before custom workarounds. Skip backend/infra.
 license: Apache-2.0
 ---
 
 # Modern Web Guidance
 
-Search and retrieve standardized modern web best practices from the official Google Chrome guidance corpus (`modern-web-guidance@1.0.4`, Apache-2.0) when implementing or updating web UI, CSS layout/animation, or client-side JS logic before writing ad-hoc workarounds or adding dependencies. Pair with `frontend-design`, `impeccable`, or `web-design-evidence` without letting vanilla HTML examples override the project's visual direction or framework conventions.
+Search and retrieve standardized modern web best practices from the official Google Chrome guidance corpus (`modern-web-guidance@1.0.5`, Apache-2.0) when implementing or updating web UI, CSS layout/animation, or client-side JS logic before writing ad-hoc workarounds or adding dependencies. Pair with `frontend-design`, `impeccable`, or `web-design-evidence` without letting vanilla HTML examples override the project's visual direction or framework conventions.
 
 Skip for backend-only code (SQL, ORMs, API routes), infra/CI scripts, or trivial copy edits.
 
@@ -14,13 +14,13 @@ Skip for backend-only code (SQL, ORMs, API routes), infra/CI scripts, or trivial
 
 ### Step 1. Search use cases
 
-Run pinned `modern-web-guidance@1.0.4` via `npx` (or `npx.cmd` on Windows, or `pnpx` if `pnpm` is installed) using a **2-5 word action-oriented English query** for a **single web platform capability or UI pattern**:
+Run pinned `modern-web-guidance@1.0.5` via `npx` (or `npx.cmd` on Windows, or `pnpx` if `pnpm` is installed) using a **2-5 word action-oriented English query** for a **single web platform capability or UI pattern**:
 
 - Keep queries generic (`<verb> + <UI/platform object>`); omit framework names (`React`, `Vue`, `Tailwind`) and app nouns. Split multi-feature tasks into separate searches.
 - Translate domain intent into the implied UI primitive (e.g. `"confirmation modal dialog"` instead of `"confirm destructive action"`, `"date picker input"` instead of `"pick a date"`).
 
 ```sh
-npx -y modern-web-guidance@1.0.4 search "<query>" --skill-version 2026_12_03-43a3eefc
+npx -y modern-web-guidance@1.0.5 search "<query>" --skill-version 2026_12_03-43a3eefc
 ```
 
 - **Match found:** call `retrieve` directly without running `list`.
@@ -32,7 +32,7 @@ npx -y modern-web-guidance@1.0.4 search "<query>" --skill-version 2026_12_03-43a
 Fetch matching guide IDs (comma-separated for multiple IDs, including broader discipline guides such as `html`, `css`, `js`, `forms`, `accessibility`, `color`, `performance`, or `security`):
 
 ```sh
-npx -y modern-web-guidance@1.0.4 retrieve "<id>"
+npx -y modern-web-guidance@1.0.5 retrieve "<id>"
 ```
 
 If large output (> 9.5 KB) is saved to a temporary file, read it in full with the host's file-reading tool.
@@ -50,7 +50,7 @@ Cross-check the implementation against retrieved guides:
 Only when explicitly asked for a broad codebase modernization or legacy-pattern scan (not for feature or single-component tasks):
 
 ```sh
-npx -y modern-web-guidance@1.0.4 legacy-scan <path> --json
+npx -y modern-web-guidance@1.0.5 legacy-scan <path> --json
 ```
 
 1. Scan and verify each finding against its `keepWhen` / `dropWhen` rubric, dropping false positives (fallbacks, vendor code, helpers).
@@ -61,4 +61,4 @@ npx -y modern-web-guidance@1.0.4 legacy-scan <path> --json
 
 - **Default:** Assume **Baseline Widely available** features are safe without fallbacks. For non-Widely-available features, include the guide's recommended fallback unless the project specifies a custom support target.
 - **Custom policies:** Honor explicit project browser targets (e.g., `Baseline 2025`, `Safari 17.4+`, or lightweight feature-detected graceful degradation) when stated.
-- **Network & offline:** `npx` requires outbound network access on first fetch; use `npx --offline ...` if offline. Request specific command approval for `modern-web-guidance@1.0.4` rather than bare `npx *`.
+- **Network & offline:** `npx` requires outbound network access on first fetch; use `npx --offline ...` if offline. Request specific command approval for `modern-web-guidance@1.0.5` rather than bare `npx *`.
