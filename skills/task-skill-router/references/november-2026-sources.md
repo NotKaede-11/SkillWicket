@@ -21,7 +21,7 @@ reviewed host or project workflow.
 Treat examples as reference material. Check licenses before reusing code,
 images, fonts or prompts. Keep dependencies in the projects that need them.
 
-For an installed UI UX Pro Max catalog, resolve `scripts/search.py` from its
+For an installed UI UX Pro Max catalog, resolve `ui-ux-pro-max/scripts/search.py` from its
 active skill folder. Check `--help` and try a focused query such as
 `"dense comparison of categories" --domain chart`. Compare the candidates
 with the brief and brand rules before committing to a direction.

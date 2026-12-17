@@ -44,11 +44,11 @@ Run a fast native static/syntax gate first (catches typos/type errors in <2s, ne
 
 | Stack / target | Fast static gate -> native verifier | Guardrail |
 | --- | --- | --- |
-| JS / TS / React / Next.js | `tsc --noEmit` -> repo's runner (`vitest` / `jest`) or built-in `node --test` + BrowserOS Neo QA | Match the repo's existing runner; run browser QA for layout/interaction changes, not trivial copy edits |
+| JS / TS / React / Next.js | `tsc --noEmit` -> repo's runner (`vitest run --changed --silent=passed-only` / `jest` / `playwright test --only-changed` / `--last-failed`) or `node --test --test-rerun-failures=<tmp>` + BrowserOS Neo QA | Match the repo's runner & version flags; keep rerun state files in a temp/gitignored path; `0` tests != pass; browser QA only for layout/interaction changes |
 | C / C++ / Rust binaries | `cargo check` / compiler build -> native binary checks (`ctest`, `cargo test`, domain bench/smoke runners) | Keep Python for high-level data/stats analysis, plotting, and batch orchestration |
 | HTML / CSS / UI / Sites | Markup/lint check -> BrowserOS Neo 1-call QA (`neo-responsive-ui-qa`, `neo-site-health-sweep`, `neo-flow-smoke-test`) | Skip browser startup for 1-line text typos |
 | Standalone JS / shell / SQLite / configs | Native parser/runtime (`node --test`, PowerShell `Parser::ParseFile`, `sqlite3`, `jq`, `rg`, `git diff`) | Use native tools for quick checks; keep real Python validators for complex multi-file schema/hash invariants |
-| Python repos & existing harnesses | `python -B -m py_compile` -> `pytest` / `unittest` (`-x -q` single file while iterating) | Always run the full affected suite once before finishing so cross-file regressions aren't missed |
+| Python repos & existing harnesses | `python -B -m py_compile` -> `pytest --lf -q --tb=short` / `--ff` / `unittest` (`-x -q` while iterating) | `0` tests != pass; always run the full affected suite unfiltered once before finishing and filter large outputs with checked vs. omitted counts |
 
 Use each installed skill's current invocation policy. For example, offer an
 explicit handoff, implementation, triage or lessons workflow when its manual-only

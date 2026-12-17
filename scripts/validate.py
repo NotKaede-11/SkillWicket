@@ -78,6 +78,17 @@ def validate(root):
             prompt = strings.get("default_prompt")
             if prompt is not None and f"${folder.name}" not in prompt:
                 errors.append(f"{folder.name}: default prompt lacks skill name")
+            ui_text = ui.read_text(encoding="utf-8")
+            policy_matches = re.findall(r"(?m)^  allow_implicit_invocation:\s*(\S+)\s*$", ui_text)
+            if len(policy_matches) > 1 or any(val not in {"true", "false"} for val in policy_matches):
+                errors.append(f"{folder.name}: invalid or duplicate allow_implicit_invocation policy")
+        for md_file in [entry, *(folder.glob("references/*.md"))]:
+            if not md_file.is_file():
+                continue
+            md_text = md_file.read_text(encoding="utf-8-sig")
+            for script_ref in set(re.findall(r"`(?:<[^`>]+>/)?(scripts/[A-Za-z0-9._/-]+\.(?:py|sh|mjs|js|ps1))`", md_text)):
+                if not (folder / script_ref).is_file():
+                    errors.append(f"{folder.name}: missing inline script reference {script_ref} in {md_file.name}")
     files = [p for p in root.rglob("*") if p.is_file() and not {".git", ".local"}.intersection(p.relative_to(root).parts)]
     for path in files:
         if path.suffix not in {".md", ".yaml", ".sh", ".py"} or path.resolve() == Path(__file__).resolve():
