@@ -161,13 +161,27 @@ def copy_skill_verified(src: Path, dest: Path) -> int:
     return count
 
 
+def safe_child_path(parent: Path, name: str) -> Path:
+    """Validate that `name` is a single safe directory segment contained inside `parent`."""
+    if not isinstance(name, str) or not name or name in {".", ".."}:
+        raise ValueError(f"Unsafe skill name in manifest: {name!r}")
+    p = Path(name)
+    if p.is_absolute() or p.name != name or "/" in name or "\\" in name or ":" in name:
+        raise ValueError(f"Unsafe skill name in manifest: {name!r}")
+    parent_resolved = parent.resolve()
+    child_resolved = (parent_resolved / name).resolve()
+    if not child_resolved.is_relative_to(parent_resolved) or child_resolved == parent_resolved:
+        raise ValueError(f"Path escapes target directory: {name!r}")
+    return child_resolved
+
+
 def run_uninstall(manifest_path: Path, dry_run: bool) -> int:
     if not manifest_path.is_file():
         print(f"[ERROR] Manifest not found: {manifest_path}", file=sys.stderr)
         return 1
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    target_dir = Path(data["target_dir"])
-    backup_dir = Path(data["backup_dir"])
+    target_dir = Path(data["target_dir"]).resolve()
+    backup_dir = Path(data["backup_dir"]).resolve()
     installed = data.get("installed", [])
     backed_up = set(data.get("backed_up", []))
 
@@ -175,13 +189,18 @@ def run_uninstall(manifest_path: Path, dry_run: bool) -> int:
     print(f"Target   : {target_dir}")
     print(f"Manifest : {manifest_path}")
     for name in installed:
-        dest = target_dir / name
-        if name in backed_up and (backup_dir / name).is_dir():
-            print(f"  [RESTORE] {dest} <- {backup_dir / name}")
+        try:
+            dest = safe_child_path(target_dir, name)
+            bak_src = safe_child_path(backup_dir, name)
+        except ValueError as exc:
+            print(f"[ERROR] {exc}", file=sys.stderr)
+            return 1
+        if name in backed_up and bak_src.is_dir():
+            print(f"  [RESTORE] {dest} <- {bak_src}")
             if not dry_run:
                 if dest.exists():
                     shutil.rmtree(dest)
-                shutil.copytree(backup_dir / name, dest)
+                shutil.copytree(bak_src, dest)
         else:
             print(f"  [REMOVE]  {dest}")
             if not dry_run and dest.exists():
@@ -293,7 +312,7 @@ def main(argv: list[str] | None = None) -> int:
 
     target_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    backup_dir = target_dir / ".skillspindle-backups" / stamp
+    backup_dir = target_dir.parent / ".skillspindle-backups" / stamp
     backup_dir.mkdir(parents=True, exist_ok=True)
 
     backed_up: list[str] = []

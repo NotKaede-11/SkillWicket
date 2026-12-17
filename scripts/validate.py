@@ -80,7 +80,7 @@ def validate(root):
                 errors.append(f"{folder.name}: default prompt lacks skill name")
     files = [p for p in root.rglob("*") if p.is_file() and not {".git", ".local"}.intersection(p.relative_to(root).parts)]
     for path in files:
-        if path.suffix not in {".md", ".yaml", ".sh"}:
+        if path.suffix not in {".md", ".yaml", ".sh", ".py"} or path.resolve() == Path(__file__).resolve():
             continue
         text = path.read_text(encoding="utf-8-sig")
         label = path.relative_to(root)
@@ -101,6 +101,12 @@ def validate(root):
             if not dest.is_relative_to(root) or not dest.is_file():
                 errors.append(f"{label}: missing/outside local link {target}")
             link_count += 1
+    readme = root / "README.md"
+    if readme.is_file():
+        readme_text = readme.read_text(encoding="utf-8-sig")
+        for folder in folders:
+            if f"{folder.name}/SKILL.md" not in readme_text:
+                errors.append(f"README.md: missing link for skill {folder.name}")
     return errors, len(names), link_count
 
 

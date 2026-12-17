@@ -44,7 +44,7 @@ function Await-WinRT($op, $resultType) {
 }
 $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
 if (-not $engine) { throw 'Windows.Media.Ocr language pack unavailable' }
-$items = Get-Content $ListJson -Raw -Encoding UTF8 | ConvertFrom-Json
+$items = Get-Content -LiteralPath $ListJson -Raw -Encoding UTF8 | ConvertFrom-Json
 $out = @{}
 foreach ($item in $items) {
     $file = Await-WinRT ([Windows.Storage.StorageFile]::GetFileFromPathAsync($item.path)) ([Windows.Storage.StorageFile])
@@ -196,7 +196,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     if args.search:
-        pat = re.compile(args.search, re.IGNORECASE)
+        try:
+            pat = re.compile(args.search, re.IGNORECASE)
+        except re.error:
+            pat = re.compile(re.escape(args.search), re.IGNORECASE)
         hits = 0
         for idx in indices:
             txt = doc[idx].get_text("text")
