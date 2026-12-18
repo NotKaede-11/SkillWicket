@@ -1,6 +1,6 @@
 ---
 name: blast-radius
-description: Trace a code change beyond its diff and test the assumptions that make it safe. Use for consequential refactors, shared-contract changes, or explicit blast-radius and merge-safety reviews; not every trivial edit.
+description: Trace a code change beyond its diff and verify safety assumptions. Use for consequential refactors, shared contracts, or merge-safety reviews; skip trivial edits.
 ---
 
 # Blast radius

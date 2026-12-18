@@ -1,6 +1,6 @@
 ---
 name: local-ai-pipelines
-description: Build or repair local LLM generation pipelines with runtime schemas, bounded repair, resource-aware queues and durable stage recovery. Use for structured generation and local inference reliability, rather than general model advice.
+description: Build or repair local LLM generation pipelines with runtime schemas, bounded repair, resource-aware queues, and durable stage recovery.
 ---
 
 # Local AI pipelines

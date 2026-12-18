@@ -1,6 +1,6 @@
 ---
 name: experiment-evidence
-description: Prepare and interpret reproducible software experiments, especially paired chess-engine tests and remote compute kits. Use to freeze comparison inputs, separate correctness from performance evidence and preserve recoverable results.
+description: Prepare and interpret reproducible software experiments (paired benchmarks, remote test kits) with frozen inputs, statistical rigor, and recoverable artifacts.
 ---
 
 # Experiment evidence

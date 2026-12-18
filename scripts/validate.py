@@ -28,6 +28,9 @@ def validate(root):
     folders = iter_skill_folders(root)
     names = set()
     link_count = 0
+    core_count = 0
+    core_desc_chars = 0
+    max_desc_chars = 0
     for folder in folders:
         if not folder.is_dir():
             continue
@@ -54,8 +57,12 @@ def validate(root):
             if name in names:
                 errors.append(f"{folder.name}: duplicate name")
             names.add(name)
-            if not description or len(description) > 1024 or any(c in description for c in "<>\n"):
-                errors.append(f"{folder.name}: invalid description")
+            if not description or len(description) > 200 or any(c in description for c in "<>\n"):
+                errors.append(f"{folder.name}: invalid or over-budget (>200c) description ({len(description)}c)")
+            if folder.parent.name == "skills":
+                core_count += 1
+                core_desc_chars += len(description)
+            max_desc_chars = max(max_desc_chars, len(description))
             if set(fields) - {"name", "description", "license"}:
                 errors.append(f"{folder.name}: metadata outside this validator's supported subset")
             # This collection uses plain, single-line YAML scalars only.
@@ -118,12 +125,16 @@ def validate(root):
         for folder in folders:
             if f"{folder.name}/SKILL.md" not in readme_text:
                 errors.append(f"README.md: missing link for skill {folder.name}")
-    return errors, len(names), link_count
+    telemetry = (core_count, core_desc_chars, max_desc_chars)
+    return errors, len(names), link_count, telemetry
 
 
 if __name__ == "__main__":
-    issues, count, links = validate(Path(__file__).resolve().parents[1])
+    issues, count, links, (core_n, core_c, max_c) = validate(Path(__file__).resolve().parents[1])
     for issue in issues:
         print(issue)
-    print(f"{count} skills, {links} local links, {len(issues)} errors")
+    print(
+        f"{count} skills ({core_n} core, ~{core_c // 4} Turn-0 tok, max {max_c}c), "
+        f"{links} local links, {len(issues)} errors"
+    )
     sys.exit(bool(issues))

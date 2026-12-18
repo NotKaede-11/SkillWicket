@@ -1,6 +1,6 @@
 ---
 name: github-actions-cloud-cron
-description: Turn a local CLI job (scheduled dataset or eval refresh, cloud cluster launcher, periodic monitor) into a low-cost 24/7 cloud runner and phone remote control via a private GitHub repo and GitHub Actions. Skip for normal application CI/CD pipelines.
+description: Move a local CLI job (scheduled dataset/eval refresh, cloud launcher) to a 24/7 private GitHub Actions cron with phone remote control. Skip normal app CI/CD.
 ---
 
 # GitHub Actions Cloud Cron & Remote Control

@@ -1,6 +1,6 @@
 ---
 name: static-site-integrity
-description: Build or verify small static sites with generated content, hashed assets and distinct preview/production metadata. Use for portfolios, project showcases and download pages where privacy or factual attribution matters.
+description: Build or verify static sites with generated content, hashed assets, and distinct preview/production metadata where privacy or factual attribution matters.
 ---
 
 # Static site integrity

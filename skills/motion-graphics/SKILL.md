@@ -1,6 +1,6 @@
 ---
 name: motion-graphics
-description: Design and verify original motion graphics, interactive 3D, game effects, scroll choreography and code-rendered launch films. Select lightweight web animation, a 3D stack, pixel effects or audio timing from the project and output format.
+description: Design and verify original motion graphics, interactive 3D, game effects, scroll choreography, and code-rendered launch films using the smallest stack that fits the output format.
 ---
 
 # Motion graphics

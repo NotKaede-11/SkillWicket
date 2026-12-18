@@ -1,6 +1,6 @@
 ---
 name: agent-architecture-audit
-description: Diagnose failures in an LLM or agent application's prompts, memory, tool routing, retry loops and output pipeline. Use when an agent app behaves differently from a direct model call or its failing layer is unclear. Not a general code review or an automatic audit of every AI-related task.
+description: Diagnose LLM or agent application failures in prompts, memory, tool routing, retry loops, or output pipelines when the failing layer is unclear. Skip for routine code reviews.
 ---
 
 # Agent architecture audit

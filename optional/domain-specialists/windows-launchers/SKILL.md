@@ -1,6 +1,6 @@
 ---
 name: windows-launchers
-description: Create or repair native Windows setup and launch scripts, desktop shortcuts and local server lifecycle tooling. Use for working-directory drift, pinned toolchains, encoding errors and port ownership problems.
+description: Create or repair native Windows setup/launch scripts, shortcuts, and local server lifecycle tooling (working-directory pinning, UTF-8, port ownership).
 ---
 
 # Windows launchers

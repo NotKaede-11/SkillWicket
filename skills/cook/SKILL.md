@@ -1,6 +1,6 @@
 ---
 name: cook
-description: Run a bounded build, verify, critique and revise loop for substantial changes with checkable acceptance criteria, especially reference-led visual builds, games, 3D and video. Use when the user asks to cook, iterate until a measurable bar is met, or requests an ambitious build with references.
+description: Bounded build, verify, critique, and revise loop for substantial work with checkable acceptance criteria (reference-led UI, games, 3D, video) or when asked to iterate to a measurable bar.
 license: MIT
 ---
 
