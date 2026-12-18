@@ -44,6 +44,65 @@ PACKS = {
     },
 }
 
+UPSTREAM_PACKS = {
+    "mattpocock-skills": {
+        "name": "Matt Pocock Engineering Skills",
+        "repo": "https://github.com/mattpocock/skills.git",
+        "url": "https://github.com/mattpocock/skills",
+        "provides": "tdd, grill-me, to-spec, to-tickets, wayfinder, handoff, triage, teach",
+        "use_for": "Test-driven development (TDD) plus structured planning, spec, ticket, and handoff workflows.",
+        "next_step": "Review and copy only the individual skill folders you want (e.g. tdd/, grill-me/) into your skills dir.",
+    },
+    "ponytail": {
+        "name": "Ponytail (YAGNI Simplicity)",
+        "repo": "https://github.com/DietrichGebert/ponytail.git",
+        "url": "https://github.com/DietrichGebert/ponytail",
+        "provides": "ponytail (+ optional read-only review/audit reports)",
+        "use_for": "Keeps coding changes minimal and reuses stdlib/existing modules without dropping requested features or tests.",
+        "next_step": "Copy the main ponytail/ skill folder into your skills dir (keep one-shot ponytail-* reports manual-only).",
+    },
+    "caveman": {
+        "name": "Caveman (Concise Chat Mode)",
+        "repo": "https://github.com/JuliusBrussee/caveman.git",
+        "url": "https://github.com/JuliusBrussee/caveman",
+        "provides": "caveman (lite/full/ultra concise status responses)",
+        "use_for": "Cuts output verbosity on routine coding/status turns while keeping technical accuracy.",
+        "next_step": "Copy the prose skill only (skip external proxy binaries unless you separately audit them).",
+    },
+    "impeccable": {
+        "name": "Impeccable (UI Refinement & Polish)",
+        "repo": "https://github.com/pbakaus/impeccable.git",
+        "url": "https://github.com/pbakaus/impeccable",
+        "provides": "impeccable UI critique, polish, DESIGN.md, and refinement playbooks",
+        "use_for": "Refining, auditing, and polishing web/app interfaces alongside frontend-design.",
+        "next_step": "Install via your host's plugin manager or copy its skill folder from the cloned repo.",
+    },
+    "ui-ux-pro-max": {
+        "name": "UI UX Pro Max (Design Catalog)",
+        "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+        "provides": "Searchable local CSV catalog of styles, palettes, font pairings, chart types, and UX rules",
+        "use_for": "Fast local design-system exploration before building a new frontend.",
+        "next_step": "Review scripts/ and copy the skill folder into your skills dir.",
+    },
+    "diagram-design": {
+        "name": "Diagram Design (HTML/SVG/PNG)",
+        "repo": "https://github.com/cathrynlavery/diagram-design.git",
+        "url": "https://github.com/cathrynlavery/diagram-design",
+        "provides": "Branded architecture, flowchart, sequence, state, ER, and chart diagrams",
+        "use_for": "Generating clean single-file HTML/SVG/PNG diagrams with deterministic verification.",
+        "next_step": "Copy the skill folder and verify its bundled scripts/ before enabling.",
+    },
+    "anthropic-docs": {
+        "name": "Anthropic Skills (DOCX & PDF)",
+        "repo": "https://github.com/anthropics/skills.git",
+        "url": "https://github.com/anthropics/skills",
+        "provides": "docx, pdf (and optional pptx/xlsx)",
+        "use_for": "Battle-tested Word and PDF creation/editing workflows (recommended manual-only for 0 Turn-0 tokens).",
+        "next_step": "Copy only skills/docx/ and skills/pdf/ into your skills dir and mark them explicit/manual-only.",
+    },
+}
+
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -233,6 +292,70 @@ def print_companion_notes(selected_names: set[str], env: dict[str, object]) -> N
             print(note)
 
 
+def print_upstream_catalog() -> None:
+    print("=== Recommended Upstream Skill Packs (Not Bundled in Skillspindle) ===")
+    for key, meta in UPSTREAM_PACKS.items():
+        print(f"\n- {key} — {meta['name']}")
+        print(f"  Provides : {meta['provides']}")
+        print(f"  Used for : {meta['use_for']}")
+        print(f"  Repo URL : {meta['url']}")
+
+
+def select_upstream_packs_interactive() -> list[str]:
+    print("\n--- Optional: Recommended Upstream Skill Packs ---")
+    print("Skillspindle stays lean by not re-bundling large third-party skill repos (TDD, Ponytail, Impeccable, DOCX/PDF, etc.).")
+    if not ask_yes_no("Browse & optionally clone recommended upstream skill packs into a staging folder?", default=False):
+        print("  Skipped upstream packs — continuing with Skillspindle install.")
+        return []
+
+    chosen: list[str] = []
+    for idx, (key, meta) in enumerate(UPSTREAM_PACKS.items(), start=1):
+        print(f"\n[{idx}/{len(UPSTREAM_PACKS)}] {meta['name']} ({key})")
+        print(f"  Provides : {meta['provides']}")
+        print(f"  Used for : {meta['use_for']}")
+        print(f"  Repo URL : {meta['url']}")
+        if ask_yes_no(f"  Clone {key} into staging folder for review?", default=False):
+            chosen.append(key)
+            print(f"  -> Queued {key}. Next step after clone: {meta['next_step']}")
+        else:
+            print(f"  -> Skipped {key}; moving to next pack.")
+    return chosen
+
+
+def clone_upstream_packs(pack_keys: list[str], target_dir: Path, dry_run: bool) -> None:
+    if not pack_keys:
+        return
+    staging_root = target_dir.parent / ".skillspindle-upstream"
+    git_bin = shutil.which("git")
+    print(f"\n--- Upstream Staging ({staging_root}) ---")
+    if not git_bin:
+        print("[WARN] `git` was not found on PATH. Download your chosen upstream repos manually:")
+        for key in pack_keys:
+            print(f"  - {key}: {UPSTREAM_PACKS[key]['url']}")
+        return
+
+    if not dry_run:
+        staging_root.mkdir(parents=True, exist_ok=True)
+
+    for key in pack_keys:
+        meta = UPSTREAM_PACKS[key]
+        dest = staging_root / key
+        if dest.exists():
+            print(f"  [EXISTS] {dest} (already staged — review or git pull there)")
+        elif dry_run:
+            print(f"  [CLONE ] git clone --depth 1 {meta['repo']} \"{dest}\"")
+        else:
+            print(f"  [CLONE ] Cloning {key} from {meta['url']}...")
+            proc = subprocess.run(
+                [git_bin, "clone", "--depth", "1", meta["repo"], str(dest)],
+                check=False,
+            )
+            if proc.returncode != 0:
+                print(f"  [WARN] Clone failed for {key}; grab it manually at {meta['url']}")
+                continue
+        print(f"           Next: {meta['next_step']}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Interactive opt-in installer for Skillspindle.")
     parser.add_argument("--target", type=Path, help="Destination skills directory.")
@@ -243,8 +366,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="Preview changes without modifying any files.")
     parser.add_argument("--yes", action="store_true", help="Accept defaults without interactive prompts.")
     parser.add_argument("--install-pymupdf", action="store_true", help="Install optional PyMuPDF via pip --user.")
+    parser.add_argument("--list-upstream", action="store_true", help="List recommended upstream skill packs and exit.")
+    parser.add_argument(
+        "--clone-upstream",
+        help="Comma-separated upstream packs to shallow-clone into a sibling staging folder (e.g. mattpocock-skills,ponytail).",
+    )
     parser.add_argument("--uninstall", type=Path, help="Restore/remove a previous install using its manifest JSON.")
     args = parser.parse_args(argv)
+
+    if args.list_upstream:
+        print_upstream_catalog()
+        return 0
 
     if args.uninstall:
         return run_uninstall(args.uninstall, args.dry_run)
@@ -285,13 +417,25 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     selected.extend(skills)
 
-    if not selected:
-        print("\nNo skills selected. Exiting without changes.")
+    upstream_selected: list[str] = []
+    if args.clone_upstream:
+        for key in [k.strip() for k in args.clone_upstream.split(",") if k.strip()]:
+            if key not in UPSTREAM_PACKS:
+                print(f"[ERROR] Unknown upstream pack '{key}'. Valid: {', '.join(UPSTREAM_PACKS)}", file=sys.stderr)
+                return 1
+            upstream_selected.append(key)
+    elif not non_interactive:
+        upstream_selected = select_upstream_packs_interactive()
+
+    if not selected and not upstream_selected:
+        print("\nNo skills or upstream packs selected. Exiting without changes.")
         return 0
 
     print(f"\n--- Plan ({'DRY-RUN' if args.dry_run else 'APPLY'}) ---")
     print(f"Destination: {target_dir}")
-    print(f"Skills ({len(selected)}): {', '.join(s.name for s in selected)}")
+    print(f"Skills ({len(selected)}): {', '.join(s.name for s in selected) if selected else '(none)'}")
+    if upstream_selected:
+        print(f"Upstream staging ({len(upstream_selected)}): {', '.join(upstream_selected)}")
 
     want_pymupdf = args.install_pymupdf
     if not non_interactive and not env["pymupdf"] and any(s.name == "task-skill-router" for s in selected):
@@ -306,48 +450,51 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  [{verb}] {target_dir / sk.name}")
         if want_pymupdf:
             print(f"  [PIP] {sys.executable} -m pip install --user pymupdf")
+        clone_upstream_packs(upstream_selected, target_dir, dry_run=True)
         print_companion_notes({s.name for s in selected}, env)
         print("\n[DRY-RUN COMPLETE] No files were modified.")
         return 0
 
-    target_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    backup_dir = target_dir.parent / ".skillspindle-backups" / stamp
-    backup_dir.mkdir(parents=True, exist_ok=True)
+    if selected:
+        target_dir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        backup_dir = target_dir.parent / ".skillspindle-backups" / stamp
+        backup_dir.mkdir(parents=True, exist_ok=True)
 
-    backed_up: list[str] = []
-    total_files = 0
-    for sk in selected:
-        dest = target_dir / sk.name
-        if dest.exists():
-            shutil.copytree(dest, backup_dir / sk.name)
-            backed_up.append(sk.name)
-        total_files += copy_skill_verified(sk, dest)
+        backed_up: list[str] = []
+        total_files = 0
+        for sk in selected:
+            dest = target_dir / sk.name
+            if dest.exists():
+                shutil.copytree(dest, backup_dir / sk.name)
+                backed_up.append(sk.name)
+            total_files += copy_skill_verified(sk, dest)
 
-    manifest_path = backup_dir / "install_manifest.json"
-    manifest_path.write_text(
-        json.dumps(
-            {
-                "installed_at": stamp,
-                "target_dir": str(target_dir),
-                "backup_dir": str(backup_dir),
-                "installed": [s.name for s in selected],
-                "backed_up": backed_up,
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+        manifest_path = backup_dir / "install_manifest.json"
+        manifest_path.write_text(
+            json.dumps(
+                {
+                    "installed_at": stamp,
+                    "target_dir": str(target_dir),
+                    "backup_dir": str(backup_dir),
+                    "installed": [s.name for s in selected],
+                    "backed_up": backed_up,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
 
-    print(f"\n[OK] Installed and SHA-256 verified {len(selected)} skills ({total_files} files).")
-    print(f"[OK] Backup & manifest: {manifest_path}")
-    print(f"Uninstall/rollback: python install.py --uninstall \"{manifest_path}\"")
+        print(f"\n[OK] Installed and SHA-256 verified {len(selected)} skills ({total_files} files).")
+        print(f"[OK] Backup & manifest: {manifest_path}")
+        print(f"Uninstall/rollback: python install.py --uninstall \"{manifest_path}\"")
 
     if want_pymupdf:
         cmd = [sys.executable, "-m", "pip", "install", "--user", "pymupdf"]
         print(f"\nRunning: {' '.join(cmd)}")
         subprocess.run(cmd, check=True)
 
+    clone_upstream_packs(upstream_selected, target_dir, dry_run=False)
     print_companion_notes({s.name for s in selected}, env)
     print("\nNext step: Open a fresh agent chat so newly installed skills appear in discovery.")
     return 0

@@ -20,6 +20,8 @@ Useful flags:
 python install.py --dry-run                       # Preview without touching files
 python install.py --packs core --yes              # Install only the 16 zero-dependency core skills
 python install.py --packs core,browseros-neo --target ~/.codex/skills
+python install.py --list-upstream                 # See recommended upstream skill packs (TDD, Ponytail, etc.)
+python install.py --packs core --clone-upstream mattpocock-skills,ponytail --dry-run
 python install.py --uninstall <manifest.json>     # Cleanly rollback/uninstall
 ```
 
@@ -139,6 +141,22 @@ Works out of the box on any coding-agent host with zero extra MCP servers or app
 | [Experiment evidence](optional/domain-specialists/experiment-evidence/SKILL.md) | Frozen comparison manifests, reproducible tests, and result verification |
 
 </details>
+
+---
+
+## Recommended Upstream Skill Packs (Not Re-Bundled)
+
+To keep Skillspindle lean and avoid stale third-party forks, these popular external skill repos are **not** bundled here. Run `python install.py` (interactive walkthrough with per-pack `[y/N]` prompts) or `python install.py --list-upstream` to shallow-clone any you want into a separate staging folder (`.skillspindle-upstream/`) for review before enabling:
+
+| Pack key | Upstream repo | What it adds |
+| --- | --- | --- |
+| `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills) | `tdd`, `grill-me`, `to-spec`, `to-tickets`, `wayfinder`, `handoff`, `triage`, `teach` |
+| `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | YAGNI / simplest-working-code discipline (reuses stdlib & existing modules without dropping features/tests) |
+| `caveman` | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Concise `lite`/`full` coding & status chat mode |
+| `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Focused UI refinement, critique, polish, and `DESIGN.md` workflows |
+| `ui-ux-pro-max` | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Local searchable catalog of styles, palettes, font pairings, and UX rules |
+| `diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | Branded single-file HTML/SVG/PNG architecture, flowchart, sequence, and ER diagrams |
+| `anthropic-docs` | [anthropics/skills](https://github.com/anthropics/skills) | Official `docx` & `pdf` document workflows (recommended manual-only for `0` Turn-0 tokens) |
 
 ---
 
