@@ -27,6 +27,31 @@ python install.py --uninstall <manifest.json>     # Cleanly rollback/uninstall
 
 Or copy any individual skill folder (`skills/<name>/` or `optional/<pack>/<name>/`) manually into `~/.gemini/config/skills/`, `.agents/skills/`, or `~/.codex/skills/`. Open a fresh chat after installing so discovery updates.
 
+### Installing Through Your AI Agent (If You Don't Run `install.py` Yourself)
+
+If a user asks you (their AI coding agent) to install **Skillspindle** instead of running `python install.py` interactively, **do NOT blindly copy every folder or skip the opt-in choices.** First present the full list below with what each pack is used for, ask the user which ones they want, and only install/stage what they approve:
+
+> **Agent Setup Instructions (follow in order):**
+> 1. **Ask target host** (`~/.gemini/config/skills/` for Antigravity global, `.agents/skills/` for project-local, `~/.codex/skills/` for Codex, or custom path).
+> 2. **List all Skillspindle packs & their uses and ask which to include:**
+>    - **`core` (16 zero-dependency skills, ~666 Turn-0 tokens — recommended):** `task-skill-router` (auto-routing + fast CLIs + native testing), `cook` (bounded build/verify loop), `diagnosing-bugs`, `blast-radius`, `security-review`, `agent-architecture-audit`, `icm-architect` (repo/vault organization), `development-log`, `hindsight` (explicit-only session lessons), `frontend-design`, `compact-interface-design`, `web-design-evidence`, `web-design-guidelines`, `frontend-a11y`, `motion-graphics`, `logo-design`.
+>    - **`browseros-neo` (12 skills — only if using BrowserOS Neo):** one-call desktop/mobile UI QA, SEO launch audit, brand token extract, batch visual refs, site health sweep, flow smoke test, signed-in inbox digest, docs changelog check, ecommerce fact-check, source evidence lookup, GitHub commit pinning, primary-source comparison.
+>    - **`tool-companions` (4 skills — only for tools the user has/wants):** `api-anything` (public site HTTP/JSON APIs in `--no-share` mode), `modern-web-guidance` (Chrome HTML/CSS/JS & Baseline CLI), `codebase-memory` (AST code graph MCP), `local-memory` (Mnemosyne SQLite memory MCP).
+>    - **`domain-specialists` (9 skills — pick only relevant ones):** `colab-long-training` (resumable Colab Pro GPU training), `github-actions-cloud-cron` (gated 24/7 Actions cron + phone control), `offline-sync-integrity`, `local-ai-pipelines`, `transactional-conversations`, `electron-vault-safety`, `static-site-integrity`, `windows-launchers`, `experiment-evidence`.
+> 3. **List all 7 recommended upstream skill packs & their uses and ask which (if any) to shallow-clone into `.skillspindle-upstream/` for review:**
+>    - **`mattpocock-skills`** (`mattpocock/skills`): `tdd`, `grill-me`, `to-spec`, `to-tickets`, `wayfinder`, `handoff`, `triage`, `teach`.
+>    - **`ponytail`** (`DietrichGebert/ponytail`): YAGNI simplest-working-code discipline.
+>    - **`caveman`** (`JuliusBrussee/caveman`): concise `lite`/`full` coding/status chat mode.
+>    - **`impeccable`** (`pbakaus/impeccable`): UI critique, polish, refinement, and `DESIGN.md` playbooks.
+>    - **`ui-ux-pro-max`** (`nextlevelbuilder/ui-ux-pro-max-skill`): searchable local styles, palettes, font pairings, and UX rules catalog.
+>    - **`diagram-design`** (`cathrynlavery/diagram-design`): branded single-file HTML/SVG/PNG architecture and flow diagrams.
+>    - **`anthropic-docs`** (`anthropics/skills`): official `docx` and `pdf` workflows (recommend manual-only for `0` Turn-0 tokens).
+> 4. **Ask about optional `PyMuPDF`** (`python -m pip install --user pymupdf`) for fast long/scanned PDF reading & offline OCR via `task-skill-router/scripts/extract_pdf.py`.
+> 5. **Branch on the user's answers:**
+>    - For everything the user says **yes** to: run `python install.py --packs <chosen> [--clone-upstream <chosen>] [--install-pymupdf] --target <path> --dry-run` first, show the preview, then run without `--dry-run` once confirmed.
+>    - For everything the user says **no** to: skip it cleanly and move on without nagging.
+>    - Never silently download external binaries, never silently edit IDE configs, and remind the user to open a fresh chat after install.
+
 > **Path migration note:** BrowserOS Neo workflows (`neo-*`), tool companions (`api-anything`, `modern-web-guidance`, `codebase-memory`, `local-memory`), and domain specialists moved from `skills/` into `optional/` so core installs stay zero-dependency.
 
 ---
