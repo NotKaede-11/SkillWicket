@@ -2,13 +2,13 @@
 
 Portable, lean skills for coding agents (Antigravity, Codex, Claude Code, and compatible hosts).
 
-**You don't need to memorize 41 skills — or install tools you don't use.** The `skills/` folder ships **16 zero-dependency core skills** that work on any host right away. Tool-specific packs (`BrowserOS Neo`, `MCP/CLI companions`, and `Domain specialists`) live under `optional/` so you only opt into what you actually use.
+**You don't need to memorize 41 skills — or install tools you don't use.** The `skills/` folder ships **16 zero-dependency core skills** (~666 Turn-0 tokens total; every description strictly `<= 200` chars) that work on any host right away. Tool-specific packs (`BrowserOS Neo`, `MCP/CLI companions`, and `Domain specialists`) live under `optional/` so you only opt into what you actually use.
 
 ---
 
 ## Quick Start (Interactive Opt-In Installer)
 
-Run the zero-dependency Python installer from the repo root — it detects your environment, lets you opt in or out of every pack, backs up existing skills, verifies SHA-256 checksums, and never silently downloads external binaries or edits IDE configs:
+Run the zero-dependency Python installer from the repo root — it detects your environment, lets you opt in or out of every pack, stores timestamped backups outside your skills directory (`.skillspindle-backups/`), verifies SHA-256 checksums, validates uninstall paths, and never silently downloads external binaries or edits IDE configs:
 
 ```bash
 python install.py
@@ -152,7 +152,7 @@ Works out of the box on any coding-agent host with zero extra MCP servers or app
 
 ## Validation, Docs & License
 
-Run `python -B scripts/validate.py` to validate all 41 skills across `skills/` and `optional/`, local links, and privacy rules ([validation scope](docs/validation.md)).
+Run `python -B scripts/validate.py` to validate all 41 skills across `skills/` and `optional/` — checking `<= 200c` description budgets and Turn-0 token telemetry, invocation policies, inline `scripts/` references, local Markdown links, README coverage, and privacy patterns ([validation scope](docs/validation.md)).
 
 - [Design notes](docs/design-notes.md) · [Skill structure](docs/skill-updates.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 - Newly authored material is [MIT licensed](LICENSE); included adaptations retain their upstream notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
