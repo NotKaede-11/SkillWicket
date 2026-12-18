@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ponytail"
+  short_description: "Simplest working code using YAGNI, stdlib, and native APIs"
+  default_prompt: "Use $ponytail to implement this with the simplest working code."

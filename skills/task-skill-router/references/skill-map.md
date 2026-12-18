@@ -18,6 +18,8 @@ When a named skill is unavailable, use the available capability and report any m
 | Organize or restructure a messy folder, repo or vault for AI agents | `icm-architect` (propose migration map before moving; keep `codebase-memory` for source symbol queries and `blast-radius` for diff contract impact) |
 | Code structure or shared contract | `codebase-memory` for symbols and relationships, `blast-radius` for proving change assumptions |
 | Hard bug or failing agent pipeline | `diagnosing-bugs` for reproduction, `agent-architecture-audit` when routing, retrieval or output stages are at issue |
+| Test-first feature or bug fix / integration tests | `tdd` (red -> green vertical slices at pre-agreed seams) |
+| Coding simplification & terse status chat | `ponytail` (YAGNI / stdlib-first, never dropping features or tests) and `caveman` (`lite` default; never compress docs/artifacts or uncertainty) |
 | Authentication, authorization or sensitive boundaries | `security-review` complements standards and spec review |
 | Project handoff and experiment decisions | `development-log` with the active project's existing records |
 | Durable preferences and confirmed decisions | `local-memory` when the scoped Mnemosyne text-search backend is connected |

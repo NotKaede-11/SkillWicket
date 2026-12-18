@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test-Driven Development"
+  short_description: "Build features and fix bugs test-first in vertical slices"
+  default_prompt: "Use $tdd to build or fix this test-first in vertical slices."

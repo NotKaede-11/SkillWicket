@@ -2,7 +2,7 @@
 
 Portable, lean skills for coding agents (Antigravity, Codex, Claude Code, and compatible hosts).
 
-**You don't need to memorize 41 skills — or install tools you don't use.** The `skills/` folder ships **16 zero-dependency core skills** (~666 Turn-0 tokens total; every description strictly `<= 200` chars) that work on any host right away. Tool-specific packs (`BrowserOS Neo`, `MCP/CLI companions`, and `Domain specialists`) live under `optional/` so you only opt into what you actually use.
+**You don't need to memorize 44 skills — or install tools you don't use.** The `skills/` folder ships **19 zero-dependency core skills** (including `tdd`, `ponytail`, and `caveman`; every description strictly `<= 200` chars) that work on any host right away. Tool-specific packs (`BrowserOS Neo`, `MCP/CLI companions`, and `Domain specialists`) live under `optional/` so you only opt into what you actually use.
 
 ---
 
@@ -18,10 +18,10 @@ Useful flags:
 
 ```bash
 python install.py --dry-run                       # Preview without touching files
-python install.py --packs core --yes              # Install only the 16 zero-dependency core skills
+python install.py --packs core --yes              # Install only the 19 zero-dependency core skills
 python install.py --packs core,browseros-neo --target ~/.codex/skills
-python install.py --list-upstream                 # See recommended upstream skill packs (TDD, Ponytail, etc.)
-python install.py --packs core --clone-upstream mattpocock-skills,ponytail --dry-run
+python install.py --list-upstream                 # See 5 heavy/fast-moving upstream packs (Impeccable, UI UX Pro Max, etc.)
+python install.py --packs core --clone-upstream mattpocock-skills,impeccable --install-upstream --dry-run
 python install.py --uninstall <manifest.json>     # Cleanly rollback/uninstall
 ```
 
@@ -34,21 +34,19 @@ If a user asks you (their AI coding agent) to install **Skillspindle** instead o
 > **Agent Setup Instructions (follow in order):**
 > 1. **Ask target host** (`~/.gemini/config/skills/` for Antigravity global, `.agents/skills/` for project-local, `~/.codex/skills/` for Codex, or custom path).
 > 2. **List all Skillspindle packs & their uses and ask which to include:**
->    - **`core` (16 zero-dependency skills, ~666 Turn-0 tokens — recommended):** `task-skill-router` (auto-routing + fast CLIs + native testing), `cook` (bounded build/verify loop), `diagnosing-bugs`, `blast-radius`, `security-review`, `agent-architecture-audit`, `icm-architect` (repo/vault organization), `development-log`, `hindsight` (explicit-only session lessons), `frontend-design`, `compact-interface-design`, `web-design-evidence`, `web-design-guidelines`, `frontend-a11y`, `motion-graphics`, `logo-design`.
+>    - **`core` (19 zero-dependency skills — recommended):** `task-skill-router` (auto-routing + fast CLIs + native testing), `tdd` (test-first red-green-refactor), `ponytail` (YAGNI simplest working code), `caveman` (concise `lite`/`full` status chat), `cook` (bounded build/verify loop), `diagnosing-bugs`, `blast-radius`, `security-review`, `agent-architecture-audit`, `icm-architect` (repo/vault organization), `development-log`, `hindsight` (explicit-only session lessons), `frontend-design`, `compact-interface-design`, `web-design-evidence`, `web-design-guidelines`, `frontend-a11y`, `motion-graphics`, `logo-design`.
 >    - **`browseros-neo` (12 skills — only if using BrowserOS Neo):** one-call desktop/mobile UI QA, SEO launch audit, brand token extract, batch visual refs, site health sweep, flow smoke test, signed-in inbox digest, docs changelog check, ecommerce fact-check, source evidence lookup, GitHub commit pinning, primary-source comparison.
 >    - **`tool-companions` (4 skills — only for tools the user has/wants):** `api-anything` (public site HTTP/JSON APIs in `--no-share` mode), `modern-web-guidance` (Chrome HTML/CSS/JS & Baseline CLI), `codebase-memory` (AST code graph MCP), `local-memory` (Mnemosyne SQLite memory MCP).
 >    - **`domain-specialists` (9 skills — pick only relevant ones):** `colab-long-training` (resumable Colab Pro GPU training), `github-actions-cloud-cron` (gated 24/7 Actions cron + phone control), `offline-sync-integrity`, `local-ai-pipelines`, `transactional-conversations`, `electron-vault-safety`, `static-site-integrity`, `windows-launchers`, `experiment-evidence`.
-> 3. **List all 7 recommended upstream skill packs & their uses and ask which (if any) to shallow-clone into `.skillspindle-upstream/` for review:**
->    - **`mattpocock-skills`** (`mattpocock/skills`): `tdd`, `grill-me`, `to-spec`, `to-tickets`, `wayfinder`, `handoff`, `triage`, `teach`.
->    - **`ponytail`** (`DietrichGebert/ponytail`): YAGNI simplest-working-code discipline.
->    - **`caveman`** (`JuliusBrussee/caveman`): concise `lite`/`full` coding/status chat mode.
+> 3. **List the 5 heavy/fast-moving upstream skill packs (fetched fresh so they never go stale) and ask which to clone/install:**
+>    - **`mattpocock-skills`** (`mattpocock/skills`): `grill-me`, `to-spec`, `to-tickets`, `wayfinder`, `handoff`, `triage`, `teach` (`tdd` is already in `core`).
 >    - **`impeccable`** (`pbakaus/impeccable`): UI critique, polish, refinement, and `DESIGN.md` playbooks.
 >    - **`ui-ux-pro-max`** (`nextlevelbuilder/ui-ux-pro-max-skill`): searchable local styles, palettes, font pairings, and UX rules catalog.
 >    - **`diagram-design`** (`cathrynlavery/diagram-design`): branded single-file HTML/SVG/PNG architecture and flow diagrams.
 >    - **`anthropic-docs`** (`anthropics/skills`): official `docx` and `pdf` workflows (recommend manual-only for `0` Turn-0 tokens).
 > 4. **Ask about optional `PyMuPDF`** (`python -m pip install --user pymupdf`) for fast long/scanned PDF reading & offline OCR via `task-skill-router/scripts/extract_pdf.py`.
 > 5. **Branch on the user's answers:**
->    - For everything the user says **yes** to: run `python install.py --packs <chosen> [--clone-upstream <chosen>] [--install-pymupdf] --target <path> --dry-run` first, show the preview, then run without `--dry-run` once confirmed.
+>    - For everything the user says **yes** to: run `python install.py --packs <chosen> [--clone-upstream <chosen> --install-upstream] [--install-pymupdf] --target <path> --dry-run` first, show the preview, then run without `--dry-run` once confirmed.
 >    - For everything the user says **no** to: skip it cleanly and move on without nagging.
 >    - Never silently download external binaries, never silently edit IDE configs, and remind the user to open a fresh chat after install.
 
@@ -65,6 +63,9 @@ If a user asks you (their AI coding agent) to install **Skillspindle** instead o
 | Command (`/` or `$`) | When to call it directly |
 | --- | --- |
 | `/hindsight` | **Explicit-only** — save verified process lessons after a finished session (never auto-runs) |
+| `/tdd` | Build features or fix bugs test-first in vertical red -> green slices |
+| `/ponytail` | Enforce YAGNI / simplest working code (`lite`, `full`, `ultra`) |
+| `/caveman` | Ultra-compressed status/coding replies (`lite`, `full`, `ultra`) without losing accuracy |
 | `/cook` | Bounded build -> verify -> critique -> revise loop until a clear acceptance bar is met |
 | `/icm-architect` | Reorganize a messy repo, folder, or vault for AI agents, or scaffold a folder-based pipeline |
 | `/diagnosing-bugs` | Evidence-first bug or performance root-cause loop before editing code |
@@ -86,18 +87,21 @@ If a user asks you (their AI coding agent) to install **Skillspindle** instead o
 
 ---
 
-## Skill Catalog (16 Core + 25 Optional = 41 Skills)
+## Skill Catalog (19 Core + 25 Optional = 44 Skills)
 
-### Core Pack — `skills/` (16 Zero-Dependency Skills)
+### Core Pack — `skills/` (19 Zero-Dependency Skills)
 
 Works out of the box on any coding-agent host with zero extra MCP servers or apps.
 
 <details open>
-<summary><strong>View all 16 core skills</strong></summary>
+<summary><strong>View all 19 core skills</strong></summary>
 
 | Skill | Purpose |
 | --- | --- |
 | [Task skill router](skills/task-skill-router/SKILL.md) | Auto-route skills by phase, fast local CLIs, native-stack testing, and public release checks |
+| [Test-driven development](skills/tdd/SKILL.md) | Red -> green vertical test slices at pre-agreed public seams |
+| [Ponytail](skills/ponytail/SKILL.md) | Simplest working code (YAGNI, stdlib & native APIs before adding dependencies) |
+| [Caveman](skills/caveman/SKILL.md) | Ultra-compressed response mode cutting output tokens while keeping technical accuracy |
 | [Cook](skills/cook/SKILL.md) | Bounded build, verify, critique, and revise loop (with `Propose-Probe-Compose` recovery) |
 | [Diagnosing bugs](skills/diagnosing-bugs/SKILL.md) | Reproduce failures and verify fixes at the failing boundary |
 | [Blast radius](skills/blast-radius/SKILL.md) | Trace shared-contract assumptions and downstream impact |
@@ -169,15 +173,13 @@ Works out of the box on any coding-agent host with zero extra MCP servers or app
 
 ---
 
-## Recommended Upstream Skill Packs (Not Re-Bundled)
+## Recommended Upstream Skill Packs (Fetched Fresh via `install.py`)
 
-To keep Skillspindle lean and avoid stale third-party forks, these popular external skill repos are **not** bundled here. Run `python install.py` (interactive walkthrough with per-pack `[y/N]` prompts) or `python install.py --list-upstream` to shallow-clone any you want into a separate staging folder (`.skillspindle-upstream/`) for review before enabling:
+Heavy or rapidly updated third-party packs (~13 MB combined) are fetched fresh from their official repos instead of bundled as stale forks. Run `python install.py` (interactive walkthrough with 1-step opt-in copy) or `python install.py --list-upstream`:
 
 | Pack key | Upstream repo | What it adds |
 | --- | --- | --- |
-| `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills) | `tdd`, `grill-me`, `to-spec`, `to-tickets`, `wayfinder`, `handoff`, `triage`, `teach` |
-| `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | YAGNI / simplest-working-code discipline (reuses stdlib & existing modules without dropping features/tests) |
-| `caveman` | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Concise `lite`/`full` coding & status chat mode |
+| `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills) | `grill-me`, `to-spec`, `to-tickets`, `wayfinder`, `handoff`, `triage`, `teach` (`tdd` is already in core) |
 | `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Focused UI refinement, critique, polish, and `DESIGN.md` workflows |
 | `ui-ux-pro-max` | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Local searchable catalog of styles, palettes, font pairings, and UX rules |
 | `diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | Branded single-file HTML/SVG/PNG architecture, flowchart, sequence, and ER diagrams |
@@ -195,7 +197,7 @@ To keep Skillspindle lean and avoid stale third-party forks, these popular exter
 
 ## Validation, Docs & License
 
-Run `python -B scripts/validate.py` to validate all 41 skills across `skills/` and `optional/` — checking `<= 200c` description budgets and Turn-0 token telemetry, invocation policies, inline `scripts/` references, local Markdown links, README coverage, and privacy patterns ([validation scope](docs/validation.md)).
+Run `python -B scripts/validate.py` to validate all 44 skills across `skills/` and `optional/` — checking `<= 200c` description budgets and Turn-0 token telemetry, invocation policies, inline `scripts/` references, local Markdown links, README coverage, and privacy patterns ([validation scope](docs/validation.md)).
 
 - [Design notes](docs/design-notes.md) · [Skill structure](docs/skill-updates.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 - Newly authored material is [MIT licensed](LICENSE); included adaptations retain their upstream notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

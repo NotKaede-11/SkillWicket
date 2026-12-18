@@ -8,6 +8,9 @@ listed below retain their own upstream copyright notices and license terms.
 | `skills/agent-architecture-audit/` | [Affaan Mustafa / affaan-m/ECC](https://github.com/affaan-m/ECC/blob/8321021c54d670126ce3b2969d5deb880b4b0c2a/skills/agent-architecture-audit/SKILL.md) | [MIT, Affaan Mustafa](skills/agent-architecture-audit/LICENSE) |
 | Earlier origin of `agent-architecture-audit`, declared by ECC as `oh-my-agent-check` | [Huang richao / agchk](https://pypi.org/project/agchk/1.2.6/) | [MIT, Huang richao](skills/agent-architecture-audit/ORIGIN_LICENSE) |
 | `skills/diagnosing-bugs/`, including its optional HITL shell template | [Matt Pocock / mattpocock/skills](https://github.com/mattpocock/skills/tree/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/engineering/diagnosing-bugs) | [MIT, Matt Pocock](skills/diagnosing-bugs/LICENSE) |
+| `skills/tdd/` (`SKILL.md`, `tests.md`, `mocking.md`) | [Matt Pocock / mattpocock/skills](https://github.com/mattpocock/skills) | [MIT, Matt Pocock](skills/tdd/LICENSE) |
+| `skills/ponytail/` | [Dietrich Gebert / DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | [MIT, Dietrich Gebert](skills/ponytail/LICENSE) |
+| `skills/caveman/` (prose skill only, no proxy binaries) | [Julius Brussee / JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | [MIT, Julius Brussee](skills/caveman/LICENSE) |
 | `skills/cook/` | [Leon Lin / Cook](https://github.com/Leonxlnx/cook/tree/b23cac6fd9439dfddcab61b14808e7bf72549b46) | [MIT, Leon Lin](skills/cook/LICENSE) |
 | `skills/logo-design/` | [kaankiziltug / Logo Design Skill](https://github.com/kaankiziltug/logo-design-skill/tree/e9eaddc07895575253d6663320354a708f53e955) | [MIT, kaankiziltug](skills/logo-design/LICENSE) |
 | `skills/frontend-design/` | [Anthropic / frontend-design](https://github.com/anthropics/skills/tree/33375500bcea98d610eb30ce10ac4e59b89c390d/skills/frontend-design) | [Apache-2.0](skills/frontend-design/LICENSE.txt) |

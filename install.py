@@ -46,28 +46,13 @@ PACKS = {
 
 UPSTREAM_PACKS = {
     "mattpocock-skills": {
-        "name": "Matt Pocock Engineering Skills",
+        "name": "Matt Pocock Engineering Skills (Extended)",
         "repo": "https://github.com/mattpocock/skills.git",
         "url": "https://github.com/mattpocock/skills",
-        "provides": "tdd, grill-me, to-spec, to-tickets, wayfinder, handoff, triage, teach",
-        "use_for": "Test-driven development (TDD) plus structured planning, spec, ticket, and handoff workflows.",
-        "next_step": "Review and copy only the individual skill folders you want (e.g. tdd/, grill-me/) into your skills dir.",
-    },
-    "ponytail": {
-        "name": "Ponytail (YAGNI Simplicity)",
-        "repo": "https://github.com/DietrichGebert/ponytail.git",
-        "url": "https://github.com/DietrichGebert/ponytail",
-        "provides": "ponytail (+ optional read-only review/audit reports)",
-        "use_for": "Keeps coding changes minimal and reuses stdlib/existing modules without dropping requested features or tests.",
-        "next_step": "Copy the main ponytail/ skill folder into your skills dir (keep one-shot ponytail-* reports manual-only).",
-    },
-    "caveman": {
-        "name": "Caveman (Concise Chat Mode)",
-        "repo": "https://github.com/JuliusBrussee/caveman.git",
-        "url": "https://github.com/JuliusBrussee/caveman",
-        "provides": "caveman (lite/full/ultra concise status responses)",
-        "use_for": "Cuts output verbosity on routine coding/status turns while keeping technical accuracy.",
-        "next_step": "Copy the prose skill only (skip external proxy binaries unless you separately audit them).",
+        "provides": "grill-me, to-spec, to-tickets, wayfinder, handoff, triage, teach (tdd is already in Skillspindle core)",
+        "use_for": "Full planning, assumptions interview, formal spec, vertical tickets, and session handoff workflows.",
+        "skill_globs": ["skills/*/SKILL.md", "skills/*/*/SKILL.md"],
+        "next_step": "Copy only the specific skill folders you want (e.g. grill-me, to-spec, handoff) into your skills dir.",
     },
     "impeccable": {
         "name": "Impeccable (UI Refinement & Polish)",
@@ -75,7 +60,8 @@ UPSTREAM_PACKS = {
         "url": "https://github.com/pbakaus/impeccable",
         "provides": "impeccable UI critique, polish, DESIGN.md, and refinement playbooks",
         "use_for": "Refining, auditing, and polishing web/app interfaces alongside frontend-design.",
-        "next_step": "Install via your host's plugin manager or copy its skill folder from the cloned repo.",
+        "skill_globs": ["SKILL.md", "skills/*/SKILL.md"],
+        "next_step": "Install via your host's plugin manager or copy its skill folder from the staged clone.",
     },
     "ui-ux-pro-max": {
         "name": "UI UX Pro Max (Design Catalog)",
@@ -83,6 +69,7 @@ UPSTREAM_PACKS = {
         "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
         "provides": "Searchable local CSV catalog of styles, palettes, font pairings, chart types, and UX rules",
         "use_for": "Fast local design-system exploration before building a new frontend.",
+        "skill_globs": ["SKILL.md", "skills/*/SKILL.md", ".claude/skills/*/SKILL.md"],
         "next_step": "Review scripts/ and copy the skill folder into your skills dir.",
     },
     "diagram-design": {
@@ -91,6 +78,7 @@ UPSTREAM_PACKS = {
         "url": "https://github.com/cathrynlavery/diagram-design",
         "provides": "Branded architecture, flowchart, sequence, state, ER, and chart diagrams",
         "use_for": "Generating clean single-file HTML/SVG/PNG diagrams with deterministic verification.",
+        "skill_globs": ["SKILL.md", "skills/*/SKILL.md"],
         "next_step": "Copy the skill folder and verify its bundled scripts/ before enabling.",
     },
     "anthropic-docs": {
@@ -99,7 +87,8 @@ UPSTREAM_PACKS = {
         "url": "https://github.com/anthropics/skills",
         "provides": "docx, pdf (and optional pptx/xlsx)",
         "use_for": "Battle-tested Word and PDF creation/editing workflows (recommended manual-only for 0 Turn-0 tokens).",
-        "next_step": "Copy only skills/docx/ and skills/pdf/ into your skills dir and mark them explicit/manual-only.",
+        "skill_globs": ["skills/docx/SKILL.md", "skills/pdf/SKILL.md"],
+        "next_step": "Copy skills/docx/ and skills/pdf/ into your skills dir and mark them explicit/manual-only.",
     },
 }
 
@@ -322,9 +311,28 @@ def select_upstream_packs_interactive() -> list[str]:
     return chosen
 
 
-def clone_upstream_packs(pack_keys: list[str], target_dir: Path, dry_run: bool) -> None:
+def discover_upstream_skill_dirs(repo_dir: Path, globs: list[str]) -> list[Path]:
+    found: list[Path] = []
+    seen: set[Path] = set()
+    for pattern in globs:
+        for match in sorted(repo_dir.glob(pattern)):
+            if match.is_file() and match.name == "SKILL.md":
+                sk_dir = match.parent.resolve()
+                if sk_dir not in seen:
+                    seen.add(sk_dir)
+                    found.append(sk_dir)
+    return found
+
+
+def clone_upstream_packs(
+    pack_keys: list[str],
+    target_dir: Path,
+    dry_run: bool,
+    auto_install: bool = False,
+    interactive: bool = False,
+) -> list[str]:
     if not pack_keys:
-        return
+        return []
     staging_root = target_dir.parent / ".skillspindle-upstream"
     git_bin = shutil.which("git")
     print(f"\n--- Upstream Staging ({staging_root}) ---")
@@ -332,11 +340,12 @@ def clone_upstream_packs(pack_keys: list[str], target_dir: Path, dry_run: bool) 
         print("[WARN] `git` was not found on PATH. Download your chosen upstream repos manually:")
         for key in pack_keys:
             print(f"  - {key}: {UPSTREAM_PACKS[key]['url']}")
-        return
+        return []
 
     if not dry_run:
         staging_root.mkdir(parents=True, exist_ok=True)
 
+    installed_upstream: list[str] = []
     for key in pack_keys:
         meta = UPSTREAM_PACKS[key]
         dest = staging_root / key
@@ -344,6 +353,10 @@ def clone_upstream_packs(pack_keys: list[str], target_dir: Path, dry_run: bool) 
             print(f"  [EXISTS] {dest} (already staged — review or git pull there)")
         elif dry_run:
             print(f"  [CLONE ] git clone --depth 1 {meta['repo']} \"{dest}\"")
+            if auto_install:
+                print(f"  [COPY  ] Would copy matched skill folder(s) from {dest} -> {target_dir}")
+            print(f"           Next: {meta['next_step']}")
+            continue
         else:
             print(f"  [CLONE ] Cloning {key} from {meta['url']}...")
             proc = subprocess.run(
@@ -353,7 +366,37 @@ def clone_upstream_packs(pack_keys: list[str], target_dir: Path, dry_run: bool) 
             if proc.returncode != 0:
                 print(f"  [WARN] Clone failed for {key}; grab it manually at {meta['url']}")
                 continue
-        print(f"           Next: {meta['next_step']}")
+
+        if dry_run:
+            print(f"           Next: {meta['next_step']}")
+            continue
+
+        candidates = discover_upstream_skill_dirs(dest, meta.get("skill_globs", ["SKILL.md"]))
+        if not candidates:
+            print(f"           Next: {meta['next_step']}")
+            continue
+
+        should_copy = auto_install
+        if not should_copy and interactive:
+            should_copy = ask_yes_no(
+                f"  Copy {len(candidates)} discovered skill folder(s) from {key} into {target_dir} now?",
+                default=False,
+            )
+        if should_copy:
+            to_copy = pick_subset(key, candidates) if (interactive and len(candidates) > 2) else candidates
+            for sk_dir in to_copy:
+                sk_name = key if sk_dir == dest.resolve() else sk_dir.name
+                try:
+                    sk_dest = safe_child_path(target_dir, sk_name)
+                except ValueError as exc:
+                    print(f"  [SKIP] {exc}")
+                    continue
+                copy_skill_verified(sk_dir, sk_dest)
+                installed_upstream.append(sk_name)
+                print(f"  [INSTALLED UPSTREAM] {sk_dest}")
+        else:
+            print(f"           Staged only (not enabled). Next: {meta['next_step']}")
+    return installed_upstream
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -369,7 +412,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--list-upstream", action="store_true", help="List recommended upstream skill packs and exit.")
     parser.add_argument(
         "--clone-upstream",
-        help="Comma-separated upstream packs to shallow-clone into a sibling staging folder (e.g. mattpocock-skills,ponytail).",
+        help="Comma-separated upstream packs to shallow-clone into a sibling staging folder (e.g. mattpocock-skills,impeccable).",
+    )
+    parser.add_argument(
+        "--install-upstream",
+        action="store_true",
+        help="Also copy matched skill folders from cloned --clone-upstream repos directly into --target.",
     )
     parser.add_argument("--uninstall", type=Path, help="Restore/remove a previous install using its manifest JSON.")
     args = parser.parse_args(argv)
@@ -450,7 +498,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  [{verb}] {target_dir / sk.name}")
         if want_pymupdf:
             print(f"  [PIP] {sys.executable} -m pip install --user pymupdf")
-        clone_upstream_packs(upstream_selected, target_dir, dry_run=True)
+        clone_upstream_packs(
+            upstream_selected,
+            target_dir,
+            dry_run=True,
+            auto_install=args.install_upstream,
+            interactive=not non_interactive,
+        )
         print_companion_notes({s.name for s in selected}, env)
         print("\n[DRY-RUN COMPLETE] No files were modified.")
         return 0
@@ -494,7 +548,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\nRunning: {' '.join(cmd)}")
         subprocess.run(cmd, check=True)
 
-    clone_upstream_packs(upstream_selected, target_dir, dry_run=False)
+    clone_upstream_packs(
+        upstream_selected,
+        target_dir,
+        dry_run=False,
+        auto_install=args.install_upstream,
+        interactive=not non_interactive,
+    )
     print_companion_notes({s.name for s in selected}, env)
     print("\nNext step: Open a fresh agent chat so newly installed skills appear in discovery.")
     return 0
