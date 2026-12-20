@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -28,3 +29,21 @@ class CatalogTests(unittest.TestCase):
             names = [line.split("|")[1].strip() for line in table.splitlines() if line.startswith("| ")][1:]
             self.assertEqual(len(names), count)
             self.assertEqual(len(set(names)), count)
+
+    def test_component_directory(self):
+        path = ROOT / "skills/web-design-evidence/references/directory.md"
+        section = path.read_text(encoding="utf-8").split("## Interface components and motion", 1)[1]
+        table = next(part for part in section.split("\n\n") if part.startswith("| "))
+        rows = [line.strip("|").split("|") for line in table.splitlines()[2:]]
+        expected = {"motionsites.ai", "horizonx.so", "libraries.dev", "bencho.dev",
+                    "www.boardui.com", "beui.dev", "transitions.dev", "uiarc.dev",
+                    "kobra.systems", "evilcharts.com"}
+        seen = set()
+        for row in rows:
+            self.assertEqual(len(row), 3)
+            link = re.fullmatch(r"\[.+?\]\(https://([^/]+)/[^)]*\)", row[0].strip())
+            self.assertIsNotNone(link, row[0])
+            self.assertTrue(row[1].strip() and row[2].strip())
+            self.assertNotIn(link[1], seen)
+            seen.add(link[1])
+        self.assertTrue(expected <= seen, expected - seen)

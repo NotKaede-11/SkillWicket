@@ -14,7 +14,7 @@ No hooks are installed. Optional checks run only when invoked. The routing fixtu
 
 **Choose a task, preview the changes and verify the result.** Prefer a copyable prompt? [PromptWicket](https://github.com/NotKaede-11/PromptWicket) works independently in a normal chat.
 
-- For people, browse the catalog below or the [design directory](skills/web-design-evidence/references/directory.md), [50 motion techniques](skills/motion-graphics/references/effects.md), [browser checks](skills/web-design-evidence/references/browser-checks.md) and [product security checks](skills/security-review/references/product-checks.md).
+- For people, browse the catalog below or the [design directory with 24 inspiration sources and 10 UI resources](skills/web-design-evidence/references/directory.md), [50 motion techniques](skills/motion-graphics/references/effects.md), [browser checks](skills/web-design-evidence/references/browser-checks.md) and [product security checks](skills/security-review/references/product-checks.md).
 - For agents, run `python -B install.py --catalog --json` for relative paths, descriptions, packs and invocation policies. Read only the selected entry and relevant references. See [workflow limits](docs/limits.md) and [tool profiles](skills/task-skill-router/references/profiles.md).
 - Updating an existing checkout? The local backup and staging directory names retain their original spelling for compatibility. No local directory rename or service installation is required.
 

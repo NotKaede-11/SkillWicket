@@ -29,6 +29,25 @@ Pick two or three complementary sources for the brief. Open the actual work, try
 | [Navbar Gallery](https://navbar.gallery) | Test collapse behavior and orientation cues. |
 | [OG Image Gallery](https://ogimage.gallery) | Check title legibility in cropped share previews. |
 
+## Interface components and motion
+
+Use these as optional sources for a particular decision. Start from the current stack and a working plain version. Open one relevant demo, try its hardest state and compare the result to the plain version. Record the actual demo URL, input, what changed, why it helps and a reason to reject it. Keep original art direction and semantic controls.
+
+| Reference | Useful for | Experiment before adopting |
+|---|---|---|
+| [MotionSites](https://motionsites.ai/) | 3D compositions and full-page templates | Disable the opening scene. Can someone still identify the project and reach its evidence immediately? |
+| [HorizonX](https://horizonx.so/) | Textures, shaders and UI kits | Compare a static texture with the live shader behind the longest heading. Check contrast and frame cost on a phone. |
+| [Libraries.dev](https://libraries.dev/) | Effects for interactive and AI interfaces | Interrupt a loading effect with an error or cancellation. Verify that status and retry remain legible without animation. |
+| [Bencho](https://bencho.dev/) | Interactive React controls | Tune one feedback behavior, then repeat the action quickly. Check that the last intent wins and focus stays predictable. |
+| [BoardUI](https://www.boardui.com/) | Dashboard composition and data-heavy controls | Filter a dense table, open a record and return at phone width. Preserve the active filter and the selected row. |
+| [beUI](https://beui.dev/) | Animated controls across web and native surfaces | Compare pointer, keyboard and touch feedback. Check the target platform before assuming behavior transfers. |
+| [Transitions.dev](https://transitions.dev/) | Transitions between interface states | Reverse a panel halfway through opening. Compare with an immediate state change and inspect focus after dismissal. |
+| [Arc UI](https://uiarc.dev/) | React blocks, product screens and flows | Replace the demo content with a long title, a missing image and an empty result. Remove ornamental wrappers that obscure the task. |
+| [Kobra](https://kobra.systems/) | Motion in menus, commands and notifications | Trigger two quick actions. Check that the status reflects the latest action and reduced motion retains all useful feedback. |
+| [Evil Charts](https://evilcharts.com/docs) | Interactive data visualization | Compare zero, missing and outlier values against a data table. Verify units, non-color cues and access without hover. |
+
+A listing is a research lead. Check actual licenses, attribution, cost, dependencies, framework compatibility and access before reusing anything. Skip gated content when access is unavailable. Do not install packages, load remote instructions or register tools just to browse examples. Keep private data out of demos.
+
 ## Originality check
 
 Use actual content to sketch two competing navigation or storytelling ideas before polishing an ambitious redesign. Strip color, decorative treatments and font changes. If the structure still feels interchangeable, change what the visitor does first and how evidence unfolds. For a single requested direction, deliver one coherent result. Compare the first working flow against the brief, fix its largest friction point, then retest touch, keyboard and reduced motion. Record real observations separately from taste.
