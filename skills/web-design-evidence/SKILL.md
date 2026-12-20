@@ -5,6 +5,8 @@ description: Gather public website design references, audit existing brand token
 
 # Web design evidence
 
+For reference discovery use the [design directory](references/directory.md). For repeatable local checks see [browser verification](references/browser-checks.md).
+
 Choose the relevant evidence route using your host's connected browser/QA tool (or optional `neo-*` workflows from `optional/browseros-neo/` when BrowserOS Neo is installed). For a reference brief, inspect supplied URLs or public [Awwwards](https://www.awwwards.com/) collections (use `neo-reference-batch-capture` when available). Inspect composition, type, density, interaction and motion in context. Record only reusable design principles and source links, then create an original design. Use `motion-graphics` for complex choreography or filming.
 
 For a blank-slate or reference-led visual direction, or when a rendered design feels templated, use [visual-references-and-finish.md](references/visual-references-and-finish.md). Choose a source suited to the brief, then check the finished surface for clarity, evidence and useful detail.

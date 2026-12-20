@@ -5,6 +5,8 @@ description: Design and verify original motion graphics, interactive 3D, game ef
 
 # Motion graphics
 
+For website effects and control feedback choose from the [motion field guide](references/effects.md) only when relevant.
+
 Start with the output medium, the audience's focal point and the motion that helps them see it. For video, storyboard a few beats and lock timebase, aspect ratio and export surface. For a website, identify each motion trigger and a useful reduced-motion state. Verify one representative beat before filling out the sequence.
 
 Read [toolkit.md](references/toolkit.md) to select references and project dependencies. Prefer project dependencies and CSS/Web Animations for ordinary UI motion. Add a library only for a capability the project needs. Draw from reference timing, composition and camera language. Build original layouts and characters and use assets with appropriate rights.

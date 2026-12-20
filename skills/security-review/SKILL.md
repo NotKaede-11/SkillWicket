@@ -6,6 +6,8 @@ license: MIT
 
 # Application security review
 
+For application changes select relevant [product acceptance checks](references/product-checks.md) and verify both allowed and denied outcomes with synthetic fixtures.
+
 Use the relevant checks below against the actual request, framework and deployment. Establish the trust boundary and assets before searching for vulnerabilities. Trace attacker-controlled input through validation, authorization and sensitive sinks. Cite exact source locations and distinguish demonstrated behavior from assumptions.
 
 For review requests, inspect and report; implement fixes only when requested. Use existing project tooling. This skill does not authorize production probes, cloud changes, dependency updates, credential rotation, commits or deployments. Avoid printing live secret values or uploading source to another service. Test with synthetic data in an authorized local or test environment.

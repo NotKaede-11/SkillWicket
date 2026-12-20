@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Interactive, zero-dependency installer for Skillspindle.
+"""Interactive, zero-dependency installer for SkillWicket.
 
 Copies only the skill packs you opt into, verifies SHA-256 hashes, saves
 timestamped backups before overwriting, and supports --dry-run and --uninstall.
@@ -50,7 +50,7 @@ UPSTREAM_PACKS = {
         "name": "Matt Pocock Engineering Skills (Extended)",
         "repo": "https://github.com/mattpocock/skills.git",
         "url": "https://github.com/mattpocock/skills",
-        "provides": "grill-me, to-spec, to-tickets, wayfinder, handoff, triage, teach (tdd is already in Skillspindle core)",
+        "provides": "grill-me, to-spec, to-tickets, wayfinder, handoff, triage, teach (tdd is already in SkillWicket core)",
         "use_for": "Full planning, assumptions interview, formal spec, vertical tickets, and session handoff workflows.",
         "skill_globs": ["skills/*/SKILL.md", "skills/*/*/SKILL.md"],
         "next_step": "Copy only the specific skill folders you want (e.g. grill-me, to-spec, handoff) into your skills dir.",
@@ -213,7 +213,7 @@ def print_companion_notes(selected_names: set[str], env: dict[str, object]) -> N
 
 
 def print_upstream_catalog() -> None:
-    print("=== Recommended Upstream Skill Packs (Not Bundled in Skillspindle) ===")
+    print("=== Recommended Upstream Skill Packs (Not Bundled in SkillWicket) ===")
     for key, meta in UPSTREAM_PACKS.items():
         print(f"\n- {key} — {meta['name']}")
         print(f"  Provides : {meta['provides']}")
@@ -223,9 +223,9 @@ def print_upstream_catalog() -> None:
 
 def select_upstream_packs_interactive() -> list[str]:
     print("\n--- Optional: Recommended Upstream Skill Packs ---")
-    print("Skillspindle stays lean by not re-bundling large third-party skill repos (TDD, Ponytail, Impeccable, DOCX/PDF, etc.).")
+    print("SkillWicket stays lean by not re-bundling large third-party skill repos (TDD, Ponytail, Impeccable, DOCX/PDF, etc.).")
     if not ask_yes_no("Browse & optionally clone recommended upstream skill packs into a staging folder?", default=False):
-        print("  Skipped upstream packs — continuing with Skillspindle install.")
+        print("  Skipped upstream packs — continuing with SkillWicket install.")
         return []
 
     chosen: list[str] = []
@@ -305,7 +305,7 @@ def upstream_sources(keys, target, pins, dry_run, auto_install, interactive):
 
 
 def run(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Interactive opt-in installer for Skillspindle.")
+    parser = argparse.ArgumentParser(description="Interactive opt-in installer for SkillWicket.")
     parser.add_argument("--target", type=Path, help="Destination skills directory.")
     parser.add_argument(
         "--packs",
@@ -330,14 +330,29 @@ def run(argv: list[str] | None = None) -> int:
     parser.add_argument("--pin", action="append", default=[], metavar="KEY=SHA",
                         help="Require a staged upstream checkout at this exact commit.")
     parser.add_argument("--doctor", action="store_true", help="Read-only skill and dependency checks.")
-    parser.add_argument("--json", action="store_true", help="Machine-readable doctor output.")
+    parser.add_argument("--json", action="store_true", help="Machine-readable doctor or catalog output.")
+    parser.add_argument("--catalog", action="store_true", help="List bundled skills without probing the host.")
     args = parser.parse_args(argv)
+    if args.catalog:
+        inspect = runpy.run_path(str(REPO_ROOT / "skills/task-skill-router/scripts/doctor.py"))["inspect_folder"]
+        rows = []
+        for pack in PACKS:
+            for folder in list_pack_skills(pack):
+                entry = folder / "SKILL.md"
+                info = inspect(folder)
+                summary = next(line.partition(":")[2].strip() for line in
+                               entry.read_text(encoding="utf-8-sig").splitlines() if line.startswith("description:"))
+                rows.append(dict(name=info["name"], pack=pack, invocation=info["invocation"],
+                                 path=entry.relative_to(REPO_ROOT).as_posix(), description=summary))
+        print(json.dumps(rows, indent=2) if args.json else "\n".join(
+            f"{r['pack']}/{r['name']} [{r['invocation']}] {r['description']}" for r in rows))
+        return 0
     if args.doctor:
         doctor = runpy.run_path(str(REPO_ROOT / "skills/task-skill-router/scripts/doctor.py"))
         return doctor["main"]((["--root", str(args.target)] if args.target else [])
                               + (["--json"] if args.json else []))
     if args.json:
-        parser.error("--json requires --doctor")
+        parser.error("--json requires --doctor or --catalog")
 
     if args.list_upstream:
         print_upstream_catalog()
@@ -350,7 +365,7 @@ def run(argv: list[str] | None = None) -> int:
     if args.install_upstream and not args.clone_upstream and (args.yes or args.packs):
         raise ValueError("Select upstream packs explicitly with --clone-upstream")
     env = detect_environment()
-    print("=== Skillspindle Installer ===")
+    print("=== SkillWicket Installer ===")
     print(
         f"Detected: Python {env['python']} | Node {env['node'] or 'not found'} | "
         f"PyMuPDF {'installed' if env['pymupdf'] else 'not installed'} | "

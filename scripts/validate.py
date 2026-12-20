@@ -39,6 +39,8 @@ def validate(root):
             errors.append(f"{folder.name}: missing SKILL.md")
             continue
         text = entry.read_text(encoding="utf-8-sig")
+        if len(text.encode("utf-8")) > 10240:
+            errors.append(f"{folder.name}: entry over 10 KiB, move details to references")
         block = re.match(r"\A---\n(.*?)\n---(?:\n|$)", text, re.S)
         fields = {}
         if block is None:
@@ -151,6 +153,11 @@ def validate(root):
                     for version in re.findall(r"\bv(\d+\.\d+\.\d+)\b", line):
                         if version not in pins:
                             errors.append(f"{rel}: guide version mismatch ({version})")
+    if core_desc_chars > 3400:
+        errors.append("Core descriptions exceed 3400 characters in aggregate")
+    baseline = root / "skills/task-skill-router/SKILL.md"
+    if baseline.is_file() and len(baseline.read_text(encoding="utf-8")) > 4800:
+        errors.append("Router exceeds 4800 characters")
     telemetry = (core_count, core_desc_chars, max_desc_chars)
     return errors, len(names), link_count, telemetry
 

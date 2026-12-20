@@ -1,4 +1,4 @@
-# Contributing to Skillspindle
+# Contributing to SkillWicket
 
 Keep each skill focused on a recurring task and the decisions that improve its
 outcome. Describe when it applies, what evidence it needs and what completion

@@ -5,6 +5,8 @@ description: Select and sequence available skills for multi-skill work, phase ch
 
 # Task skill router
 
+For tool selection or consequential actions consult [profiles](references/profiles.md). For creative work use `web-design-evidence` for references and `motion-graphics` for effect selection when eligible.
+
 Honor explicit requests and active project rules. Match scope and phase against the live catalog. A disk copy alone cannot establish availability. Use the host-selected path for duplicate names. If selection is unclear, keep the stricter trigger and avoid merging copies. Load one lead per phase and only relevant references. Add specialists for distinct checks. Reassess when scope or tools change.
 
 A mention alone is not activation. Preserve manual-only policies. Use a manual skill only on explicit request. If optional, continue by an eligible route. If essential, explain why selection is needed and wait for it. Ask only when the answer changes what you can do.

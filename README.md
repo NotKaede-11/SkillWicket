@@ -1,4 +1,10 @@
-# Skillspindle
+# SkillWicket
+
+**Choose a task, preview the changes and verify the result.** Prefer a copyable prompt? [PromptWicket](https://github.com/NotKaede-11/PromptWicket) works independently in a normal chat.
+
+- For people, browse the catalog below or the [design directory](skills/web-design-evidence/references/directory.md), [50 motion techniques](skills/motion-graphics/references/effects.md), [browser checks](skills/web-design-evidence/references/browser-checks.md) and [product security checks](skills/security-review/references/product-checks.md).
+- For agents, run `python -B install.py --catalog --json` for relative paths, descriptions, packs and invocation policies. Read only the selected entry and relevant references. See [workflow limits](docs/limits.md) and [tool profiles](skills/task-skill-router/references/profiles.md).
+- Updating an existing checkout? The local backup and staging directory names retain their original spelling for compatibility. No local directory rename or service installation is required.
 
 Portable, lean skills for coding agents (Antigravity, Codex, Claude Code, and compatible hosts).
 
@@ -37,11 +43,11 @@ Or copy any individual skill folder (`skills/<name>/` or `optional/<pack>/<name>
 
 ### Installing Through Your AI Agent (If You Don't Run `install.py` Yourself)
 
-If a user asks you (their AI coding agent) to install **Skillspindle** instead of running `python install.py` interactively, **do NOT blindly copy every folder or skip the opt-in choices.** First present the full list below with what each pack is used for, ask the user which ones they want, and only install/stage what they approve:
+If a user asks you (their AI coding agent) to install **SkillWicket** instead of running `python install.py` interactively, **do NOT blindly copy every folder or skip the opt-in choices.** First present the full list below with what each pack is used for, ask the user which ones they want, and only install/stage what they approve:
 
 > **Agent Setup Instructions (follow in order):**
 > 1. **Ask target host** (`~/.gemini/config/skills/` for Antigravity global, `.agents/skills/` for project-local, `~/.codex/skills/` for Codex, or custom path).
-> 2. **List all Skillspindle packs & their uses and ask which to include:**
+> 2. **List all SkillWicket packs & their uses and ask which to include:**
 >    - **`core` (19 zero-dependency skills — recommended):** `task-skill-router` (auto-routing + fast CLIs + native testing), `tdd` (test-first red-green-refactor), `ponytail` (YAGNI simplest working code), `caveman` (concise `lite`/`full` status chat), `cook` (bounded build/verify loop), `diagnosing-bugs`, `blast-radius`, `security-review`, `agent-architecture-audit`, `icm-architect` (repo/vault organization), `development-log`, `hindsight` (explicit-only session lessons), `frontend-design`, `compact-interface-design`, `web-design-evidence`, `web-design-guidelines`, `frontend-a11y`, `motion-graphics`, `logo-design`.
 >    - **`browseros-neo` (12 skills — only if using BrowserOS Neo):** one-call desktop/mobile UI QA, SEO launch audit, brand token extract, batch visual refs, site health sweep, flow smoke test, signed-in inbox digest, docs changelog check, ecommerce fact-check, source evidence lookup, GitHub commit pinning, primary-source comparison.
 >    - **`tool-companions` (4 skills — only for tools the user has/wants):** `api-anything` (public site HTTP/JSON APIs in `--no-share` mode), `modern-web-guidance` (Chrome HTML/CSS/JS & Baseline CLI), `codebase-memory` (AST code graph MCP), `local-memory` (Mnemosyne SQLite memory MCP).

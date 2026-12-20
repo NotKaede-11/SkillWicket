@@ -1,6 +1,6 @@
 # Third-party notices
 
-Skillspindle's root MIT license covers newly authored material. The components
+SkillWicket's root MIT license covers newly authored material. The components
 listed below retain their own upstream copyright notices and license terms.
 
 | Component | Upstream attribution | License |
