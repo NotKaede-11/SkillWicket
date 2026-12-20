@@ -56,3 +56,15 @@ Start with semantic content, keyboard and touch. Respect reduced motion with a s
 | Swimming pixel animals | Bring empty space to life | Step a tiny sprite atlas along bounded paths. Stop on pause and avoid covering controls. |
 | Season swap | Compare themed scenes | Swap coordinated layers via an explicit selector. Preserve text contrast and current position. |
 | Zoom into the screen | Enter a project | Scale a preview toward its bounds then hand off focus to the destination. Support back and skip. |
+
+## Choose between similar treatments
+
+| User need | Start with | Change course when | Proof to collect |
+|---|---|---|---|
+| Understand assembly | Exploded view with labeled parts and a reset | Depth obscures the join. Use stepped diagrams. | A user can identify the same part before separation and after reset. |
+| Compare two states | Before/after with aligned landmarks and arrow controls | The subject moves between captures. Use paired images with captions. | Both states remain reachable by keyboard and on a narrow screen. |
+| Explore a collection | Accordion with a persistent index | Keeping more than one project visible is important. Switch to a list. | Opening details and returning preserves scroll and focus. |
+| Express personality | One bounded illustration reacting to a pointer | It obscures copy, competes with the main action or requires tracking. Use a static pose. | Touch and reduced-motion users receive the same information. |
+| Mark a state change | A short icon swap paired with a status label | The request is pending or failed. Preserve a real pending or retry state. | Interrupt and retry without announcing success twice. |
+
+Prototype one difficult transition on real content. Capture resting, intermediate and interrupted frames. Reverse it halfway, navigate away, return and resize. Profile the busiest frame on the target device. Compare dropped frames, input response and layout shift against a direct cut under the same conditions. Suspend hidden canvases and cancel stale animation callbacks. Preserve focus and semantic state independently of animation completion.

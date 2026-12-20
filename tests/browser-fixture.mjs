@@ -14,6 +14,13 @@ const server=createServer((req,res)=>{
   }
   if(req.url==='/missing'){res.writeHead(404);res.end();return;}
   res.setHeader('Content-Type','text/html');
+  if(req.url==='/design'){
+    res.end('<!doctype html><style>article{padding:24px;border-radius:24px;background:#eee}button{padding:16px}</style>'+
+      '<style>@keyframes wave{to{opacity:.8}}h1{animation:wave 1s infinite}</style><main><h1>Plans</h1><h3>Options</h3><button>Start</button><button>Start</button>'+
+      '<section><article>One</article><article>Two</article><article>Three</article><article>Four</article></section>'+
+      '<div role="button">Unreachable</div></main>');
+    return;
+  }
   res.end('<!doctype html><meta name="viewport" content="width=device-width"><h1>Test</h1>'+
     (req.url==='/broken' ? '<button style="width:12px;height:12px"></button><a href="#%ZZ">Malformed</a><div style="width:30px;white-space:nowrap;overflow:hidden">Text that will clip</div><img src="/jump" alt=""><div id="x" style="width:1800px;height:100px"></div><div id="x"></div><img src="/missing"><a href="#none">Go</a><script>fetch("/submit",{method:"POST"}).catch(()=>{});throw Error("sample")</script>' : ''));
 });
@@ -32,7 +39,14 @@ try {
     for(const rule of ['small-target','clipped-text','control-name'])
       assert.ok(row.findings.some(item=>item.rule===rule && item.selector),rule);
   }
+  for(const row of await check(url+'/design')){
+    assert.deepEqual(row.errors,[]);
+    for(const rule of ['repeated-panels','indistinct-actions','heading-skip','keyboard-reach'])
+      assert.ok(row.findings.some(item=>item.rule===rule && item.selector),rule);
+    assert.equal(row.review.includes('continuous-motion'),row.width===390);
+    assert.equal(row.review.includes('missing viewport declaration'),row.width<=768);
+  }
   assert.equal(writes,0);
   assert.equal(escaped,0);
-  console.log('Passed four good and four faulty views. No writes reached the server.');
+  console.log('Passed four good, four advisory and four faulty views. No writes reached the server.');
 } finally {server.close();outside.close();}

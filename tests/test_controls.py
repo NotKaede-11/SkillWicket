@@ -46,3 +46,27 @@ class Controls(unittest.TestCase):
             event = '{"action":"write","path":"output.txt"}'
             self.assertEqual(self.policy("guard",tmp,"--allow-write",data=event)[0],0)
             self.assertFalse((Path(tmp)/"output.txt").exists())
+
+    def test_command_exact_match_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            policy = Path(tmp) / "allowed.json"
+            policy.write_text('[["git","status","--short"],["python","-B","verify.py"]]')
+            def check(argv):
+                return self.policy("command", str(policy), data=json.dumps({"argv": argv}))
+            self.assertEqual(check(["git", "status", "--short"]), (0, {"decision": "allow"}))
+            for bad in ("git status --short", [], ["git", "status"], ["git", "push"],
+                        ["git", "status", "--short", "extra"], ["git", "status", "--short\n"]):
+                self.assertEqual(check(bad), (1, {"decision": "deny"}))
+            policy.write_text('[["git","status","--short"],null]')
+            self.assertEqual(check(["git", "status", "--short"])[0], 1)
+
+    def test_protected_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def check(path, action="write"):
+                return self.policy("guard", tmp, "--allow-write", "--protect", "src/owned",
+                                   data=json.dumps(dict(path=path, action=action)))[0]
+            self.assertEqual(check("src/owned/file", "read"), 0)
+            self.assertEqual(check("src/owned-other/file"), 0)
+            self.assertEqual(check("src/owned"), 1)
+            self.assertEqual(check("src/OWNED/file"), 1)
+            self.assertEqual(check("src/owned/../file"), 1)

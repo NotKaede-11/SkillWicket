@@ -79,3 +79,19 @@ class RoutingTests(unittest.TestCase):
                 for forbidden in c["forbidden"]:
                     actions = c["required"] + [forbidden]
                     self.assertEqual(evaluate.score([c], [dict(row, actions=actions)])["passed"], 0)
+
+    def test_do_not_hide_an_expensive_task_in_aggregate_savings(self):
+        cases = evaluate.load_cases()[:2]
+        rows = [dict(id=c["id"], effort=c["effort"], actions=c["required"], tokens=100,
+                     seconds=3, tools=2, interruptions=1, checks_passed=True) for c in cases]
+        base = evaluate.score(cases, rows)
+        for key in ("tokens", "tools", "interruptions"):
+            trial = [dict(rows[0]),
+                     dict(rows[1], tokens=40, tools=1, interruptions=0)]
+            trial[0][key] += 1
+            with self.subTest(metric=key):
+                self.assertEqual(evaluate.compare(base, evaluate.score(cases, trial)), "KEEP_BASE")
+
+    def test_zero_usage_call_is_incomplete(self):
+        with self.assertRaises(ValueError):
+            evaluate.observed_tokens({"usage": [{"input": 40, "output": 5}, {"input": 0, "output": 0}]})

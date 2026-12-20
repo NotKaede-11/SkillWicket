@@ -22,3 +22,11 @@ Use a disposable test database, two synthetic users, a separate administrator an
 | Form and API validation | Validate schemas, size limits, types and allowed state transitions on the server. Test direct requests with missing fields. Apply endpoint-specific rate limits and bounded retries. |
 
 Record the boundary, test, expected state, observed state, evidence and remaining uncertainty. Use [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) for deeper coverage and the [payment integration checklist](https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Payment_Gateway_Integration_Cheat_Sheet.html) for payment systems. For AI-assisted diff review, require a reachable data path, filter speculative findings and preserve human review. Evaluate permissions and data handling before enabling any external reviewer such as [Claude Code Security Review](https://github.com/anthropics/claude-code-security-review).
+
+## Prove the boundary survives a state change
+
+For a record shared with an editor, establish an allowed read and write first. Revoke that grant in the disposable fixture. Reuse the previous session and check detail, list, export and background work against the product's revocation contract. Compare both the stored value and emitted events. The owner's legitimate workflow must still work. Check cached data and delayed jobs separately.
+
+For a paid order, use a provider simulator and a local event ledger. Deliver the same confirmed event twice and deliver an older pending event last. Assert the expected final state, one fulfillment and one accounting entry. Repeat with a failure between persistence and dispatch. Check the recovery path against the application's documented transaction boundaries. Missing telemetry leaves the check open.
+
+Record role, resource, transition, expected decision, actual persisted change, emitted side effects and evidence location. See the [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).

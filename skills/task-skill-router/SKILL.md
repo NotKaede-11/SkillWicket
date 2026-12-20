@@ -5,7 +5,7 @@ description: Select and sequence available skills for multi-skill work, phase ch
 
 # Task skill router
 
-For scoped tools or host guards see [profiles](references/profiles.md). For major UI work use the design and evidence skills, adding motion guidance when needed and eligible.
+For optional tool and command policies see [profiles](references/profiles.md). Route by the requested output. A critique ends in findings, an implementation in a verified change. Reuse the same evidence across phases. Stop loading guides when the next action and its check are clear.
 
 Honor explicit requests and active project rules. Match scope and phase against the live catalog. A disk copy alone cannot establish availability. Use the host-selected path for duplicate names. If selection is unclear, keep the stricter trigger and avoid merging copies. Load one lead per phase and only relevant references. Add specialists for distinct checks. Reassess when scope or tools change.
 

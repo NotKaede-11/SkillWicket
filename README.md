@@ -7,7 +7,7 @@
 | Fix a defect | [Diagnosis](skills/diagnosing-bugs/SKILL.md) and [regression test](skills/tdd/SKILL.md) | Failing example, correction and adjacent behavior |
 | Build an interface | [Studio review](skills/frontend-design/references/studio.md) and [rendered checks](skills/web-design-evidence/references/browser-checks.md) | A working journey and comparable captures |
 | Review a product change | [Security checks](skills/security-review/references/product-checks.md) | Allowed and denied outcomes using synthetic inputs |
-| Narrow tool access | [Optional profile filter and file guard](skills/task-skill-router/references/profiles.md) | Explicit scope and a refused request |
+| Narrow tool access | [Optional profiles, command and file policies](skills/task-skill-router/references/profiles.md) | Explicit scope and a refused request |
 | Evaluate changes | [Validation guide](docs/validation.md) | Matched observations on the same case set, including failures |
 
 No hooks are installed. Optional checks run only when invoked. The routing fixtures exercise the scorer. They cannot predict real model quality or cost.

@@ -18,3 +18,15 @@ For work spanning sessions, reuse the active project status or experiment record
 - Next safe action, including checks needed before another write
 
 On return, verify the workspace, current revision and live job state. Reuse valid outputs, invalidate affected evidence after input changes, and pick up at the first unverified step. A checkpoint is evidence, never a new grant of authority.
+
+## Resolve the checkpoint
+
+| Observed state | Next action |
+|---|---|
+| Job active, output incomplete | Reattach to its status. Avoid starting a second job. |
+| Result committed, acknowledgement lost | Verify identity, count or digest and skip the completed action. |
+| Partial result with an owned checkpoint | Validate the last completed unit. Resume at the first missing unit only if the input and version still match. |
+| Inputs changed | Recompute dependent results only. Preserve unrelated verified work. |
+| Status ambiguous and a retry could duplicate an effect | Keep the original request identity. Seek authoritative status or use the provider's documented reconciliation path before any retry. |
+
+On a stop request, cease new work. Record any ongoing job, its last known state and the next safe check. Never label a running job as cancelled without confirmation.

@@ -5,8 +5,8 @@ When a named skill is unavailable, use the available capability and report any m
 
 | Task | Lead and complementary routes |
 | --- | --- |
-| New UI or visual redesign | `frontend-design` for direction, `modern-web-guidance` for current HTML/CSS/JS and Baseline checks, `web-design-evidence` for reference or brand research, `impeccable` for refinement when installed |
-| AI chat or copilot web app with streaming interactive UI | Recommend scaffolding `thesysdev/openui` (`@openuidev/cli`) as a project dependency (keep built-in host widgets for chat itself) |
+| New UI or visual redesign | `frontend-design` leads. Add `web-design-evidence` for reference work or rendered verification. Consult platform guidance for an actual compatibility decision. |
+| Streaming charts, forms or tables in chat | Check the existing renderer, schema validation, fallback and keyboard behavior first. Evaluate an optional renderer only if needed. No package install is implied. |
 | Operational dashboard, editor or form | `compact-interface-design` for density and primary actions, `frontend-a11y` for interactive React or Next.js behavior |
 | UI implementation review | `web-design-guidelines` for source findings and `neo-responsive-ui-qa` / `neo-site-health-sweep` for rendered desktop and mobile checks |
 | Several build rounds with an explicit acceptance bar | `cook` coordinates the loop with the task's design, implementation and verification skills |
@@ -57,3 +57,13 @@ Run a fast native static/syntax gate first (catches typos/type errors in <2s, ne
 Use each installed skill's current invocation policy. For example, offer an
 explicit handoff, implementation, triage or lessons workflow when its manual-only
 setting applies. Follow the task's authorization for any resulting operations.
+
+## Resolve overlapping tasks
+
+| Request | First action | Stop or switch |
+|---|---|---|
+| Find the cause of a failed checkout | Reproduce on a fixture and inspect the first divergent state. | Report evidence for diagnosis only. Switch to regression testing when a fix is requested. |
+| Improve an existing form | Keep the design system. Trace one submission, validation and recovery. | Bring in accessibility guidance for interaction issues. Escalate to visual direction only when the brief changes the design. |
+| Review a screenshot | Identify visible hierarchy and readability issues. | Leave keyboard, focus and runtime claims pending until verified in a browser. |
+| Resume after an interrupted run | Read the current artifact and job state before scheduling anything. | Continue independent work while an uncertain external write is reconciled. |
+| Explain a manual skill by name | Describe it from metadata or the requested reference. | Do not invoke it, edit settings or start a workflow. |

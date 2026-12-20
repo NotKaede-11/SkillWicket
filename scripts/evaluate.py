@@ -26,6 +26,8 @@ def observed_tokens(row):
         if (not isinstance(call, dict) or set(call) != {"input", "output"}
                 or any(type(v) is not int or v < 0 for v in call.values())):
             raise ValueError("Expected inclusive input and output token counts")
+        if not any(call.values()):
+            raise ValueError("A request without usage cannot establish savings")
         total += call["input"] + call["output"]
     return total
 
@@ -36,7 +38,9 @@ def score(cases, rows):
         raise ValueError("Require exactly one observation per case in the chosen split.")
     failures, unverified, timings = [], [], {}
     totals = dict.fromkeys(METRICS, 0)
+    per_case = {}
     for row in rows:
+        usage = {}
         c = expected[row["id"]]
         if not isinstance(row["actions"], list) or not all(isinstance(x, str) for x in row["actions"]):
             raise ValueError("Expected action labels")
@@ -53,13 +57,20 @@ def score(cases, rows):
                     or (key in ("tokens", "seconds") and value == 0)):
                 raise ValueError(f"Invalid {key}")
             totals[key] += value
+            usage[key] = value
+        per_case[c["id"]] = usage
         timings[c["id"]] = row["seconds"]
     return dict(passed=len(rows)-len(failures), failures=sorted(failures),
-                unverified=sorted(unverified), timings=timings, **totals)
+                unverified=sorted(unverified), timings=timings, per_case=per_case, **totals)
 
 
 def compare(base, candidate):
     if base.get("unverified") or candidate.get("unverified") or candidate["failures"]:
+        return "KEEP_BASE"
+    previous, current = base.get("per_case", {}), candidate.get("per_case", {})
+    if previous.keys() != current.keys():
+        return "KEEP_BASE"
+    if any(current[k][m] > previous[k][m] for k in previous for m in METRICS):
         return "KEEP_BASE"
     old, new = base.get("timings", {}), candidate.get("timings", {})
     if old.keys() != new.keys() or any(new[k] > old[k] for k in old):

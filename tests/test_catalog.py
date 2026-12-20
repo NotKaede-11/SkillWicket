@@ -23,6 +23,8 @@ class CatalogTests(unittest.TestCase):
         for name, count in [("motion-graphics/references/effects.md", 50),
                             ("web-design-evidence/references/directory.md", 24)]:
             body = (ROOT / "skills" / name).read_text(encoding="utf-8")
-            names = [line.split("|")[1].strip() for line in body.splitlines() if line.startswith("| ")][1:]
+            # Count the catalog itself. Later comparison tables contain decisions, not entries.
+            table = next(block for block in body.split("\n\n") if block.startswith("| "))
+            names = [line.split("|")[1].strip() for line in table.splitlines() if line.startswith("| ")][1:]
             self.assertEqual(len(names), count)
             self.assertEqual(len(set(names)), count)
