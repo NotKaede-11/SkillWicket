@@ -148,7 +148,9 @@ def _recovery_steps(path):
     target = Path(data["target_dir"])
     root = path.parent
     if (not target.is_absolute() or target != target.resolve() or
-            root.parent != target.parent / ".skillspindle-backups" or
+            # Windows TEMP may spell a parent with an 8.3 alias. Keep checking
+            # the original backup folders below so links remain forbidden.
+            root.parent.resolve(strict=True) != target.parent / ".skillspindle-backups" or
             path.name != "install_manifest.json" or not re.fullmatch(r"\d{8}-\d{6}-[a-f0-9]{12}", root.name)):
         raise ValueError("Unexpected backup location")
     for folder in (root.parent, root, root / "old", root / "removed"):

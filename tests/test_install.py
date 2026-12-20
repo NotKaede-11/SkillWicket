@@ -206,3 +206,18 @@ class InstallTests(unittest.TestCase):
             manifest, = target.parent.glob(".skillspindle-backups/*/install_manifest.json")
             self.assertEqual(0, self.cli("--uninstall", str(manifest)))
             self.assertEqual([], list(target.iterdir()))
+
+    def test_restore_through_equivalent_parent_path(self):
+        manifest = self.put()
+        alias = self.target / ".." / manifest.relative_to(self.target.parent)
+        self.assertTrue(alias.samefile(manifest))
+        self.assertEqual(0, self.cli("--uninstall", str(alias)))
+        self.assertIn("edited", (self.old / "SKILL.md").read_text())
+
+    def test_wrong_backup_parent_rejected(self):
+        import shutil
+        manifest = self.put()
+        other = self.root / "other" / ".skillspindle-backups" / manifest.parent.name
+        shutil.copytree(manifest.parent, other)
+        self.assertNotEqual(0, self.cli("--uninstall", str(other / manifest.name)))
+        self.assertIn("new", (self.old / "SKILL.md").read_text())
