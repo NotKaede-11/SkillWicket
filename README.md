@@ -17,13 +17,21 @@ python install.py
 Useful flags:
 
 ```bash
-python install.py --dry-run                       # Preview without touching files
-python install.py --packs core --yes              # Install only the 19 zero-dependency core skills
+python -B install.py --doctor                     # Inspect the 19 bundled core skills
+python -B install.py --doctor --target ~/.codex/skills --json
+python -B install.py --packs core --target ~/.codex/skills --dry-run
+python -B install.py --packs core --target ~/.codex/skills --yes
 python install.py --packs core,browseros-neo --target ~/.codex/skills
 python install.py --list-upstream                 # See 5 heavy/fast-moving upstream packs (Impeccable, UI UX Pro Max, etc.)
 python install.py --packs core --clone-upstream mattpocock-skills,impeccable --install-upstream --dry-run
-python install.py --uninstall <manifest.json>     # Cleanly rollback/uninstall
+python -B install.py --uninstall "path/to/install_manifest.json" --dry-run
 ```
+
+**Choose the destination explicitly.** In unattended mode the default is `~/.gemini/config/skills`. With no pack selection, `--yes` picks core only. It skips identical copies and stops before overwriting differing skills. Compare changes first, then add `--replace NAME` for each approved replacement. Manual-only policies stay protected. Resolve ambiguous policies by hand.
+
+Keep the printed recovery manifest private. Review rollback with `--dry-run` and repeat without it to restore. See [validation and recovery](docs/validation.md) for upstream revisions, interruptions and legacy backups.
+
+The router keeps simple requests short. It loads [workflow recipes](skills/task-skill-router/references/workflows.md) for larger tasks and [recovery guidance](skills/task-skill-router/references/recovery.md) when work resumes.
 
 Or copy any individual skill folder (`skills/<name>/` or `optional/<pack>/<name>/`) manually into `~/.gemini/config/skills/`, `.agents/skills/`, or `~/.codex/skills/`. Open a fresh chat after installing so discovery updates.
 
@@ -38,7 +46,7 @@ If a user asks you (their AI coding agent) to install **Skillspindle** instead o
 >    - **`browseros-neo` (12 skills — only if using BrowserOS Neo):** one-call desktop/mobile UI QA, SEO launch audit, brand token extract, batch visual refs, site health sweep, flow smoke test, signed-in inbox digest, docs changelog check, ecommerce fact-check, source evidence lookup, GitHub commit pinning, primary-source comparison.
 >    - **`tool-companions` (4 skills — only for tools the user has/wants):** `api-anything` (public site HTTP/JSON APIs in `--no-share` mode), `modern-web-guidance` (Chrome HTML/CSS/JS & Baseline CLI), `codebase-memory` (AST code graph MCP), `local-memory` (Mnemosyne SQLite memory MCP).
 >    - **`domain-specialists` (9 skills — pick only relevant ones):** `colab-long-training` (resumable Colab Pro GPU training), `github-actions-cloud-cron` (gated 24/7 Actions cron + phone control), `offline-sync-integrity`, `local-ai-pipelines`, `transactional-conversations`, `electron-vault-safety`, `static-site-integrity`, `windows-launchers`, `experiment-evidence`.
-> 3. **List the 5 heavy/fast-moving upstream skill packs (fetched fresh so they never go stale) and ask which to clone/install:**
+> 3. **List the 5 heavy/fast-moving upstream skill packs (review staged revisions before copying) and ask which to clone/install:**
 >    - **`mattpocock-skills`** (`mattpocock/skills`): `grill-me`, `to-spec`, `to-tickets`, `wayfinder`, `handoff`, `triage`, `teach` (`tdd` is already in `core`).
 >    - **`impeccable`** (`pbakaus/impeccable`): UI critique, polish, refinement, and `DESIGN.md` playbooks.
 >    - **`ui-ux-pro-max`** (`nextlevelbuilder/ui-ux-pro-max-skill`): searchable local styles, palettes, font pairings, and UX rules catalog.
@@ -173,9 +181,9 @@ Works out of the box on any coding-agent host with zero extra MCP servers or app
 
 ---
 
-## Recommended Upstream Skill Packs (Fetched Fresh via `install.py`)
+## Recommended Upstream Skill Packs (Opt In via `install.py`)
 
-Heavy or rapidly updated third-party packs (~13 MB combined) are fetched fresh from their official repos instead of bundled as stale forks. Run `python install.py` (interactive walkthrough with 1-step opt-in copy) or `python install.py --list-upstream`:
+First use clones the requested upstream repositories. Later runs reuse the staged checkout. Review its commit before installing. Run `python install.py` for the interactive walkthrough or `python install.py --list-upstream` to list the packs.
 
 | Pack key | Upstream repo | What it adds |
 | --- | --- | --- |
@@ -197,7 +205,7 @@ Heavy or rapidly updated third-party packs (~13 MB combined) are fetched fresh f
 
 ## Validation, Docs & License
 
-Run `python -B scripts/validate.py` to validate all 44 skills across `skills/` and `optional/` — checking `<= 200c` description budgets and Turn-0 token telemetry, invocation policies, inline `scripts/` references, local Markdown links, README coverage, and privacy patterns ([validation scope](docs/validation.md)).
+Run `python -B scripts/validate.py` to validate all 44 skills across `skills/` and `optional/` — checking `<= 200c` description budgets and estimated initial description tokens, invocation policies, inline `scripts/` references, local Markdown links, README coverage, and privacy patterns ([validation scope](docs/validation.md)).
 
 - [Design notes](docs/design-notes.md) · [Skill structure](docs/skill-updates.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 - Newly authored material is [MIT licensed](LICENSE); included adaptations retain their upstream notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

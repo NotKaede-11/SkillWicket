@@ -9,8 +9,9 @@ Never silently downloads third-party binaries or edits IDE configs.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
-import hashlib
+import re
+import runpy
+from scripts import transactions as tx
 import importlib.util
 import json
 from pathlib import Path
@@ -93,14 +94,6 @@ UPSTREAM_PACKS = {
 }
 
 
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def list_pack_skills(pack_key: str) -> list[Path]:
     base = PACKS[pack_key]["dir"]
     if not base.is_dir():
@@ -116,7 +109,7 @@ def detect_environment() -> dict[str, object]:
             proc = subprocess.run([node_bin, "-v"], capture_output=True, text=True, timeout=3)
             if proc.returncode == 0:
                 node_ver = proc.stdout.strip()
-        except OSError:
+        except (OSError, subprocess.TimeoutExpired):
             pass
 
     neo_running = False
@@ -195,68 +188,6 @@ def pick_subset(pack_key: str, skills: list[Path]) -> list[Path]:
     return chosen
 
 
-def copy_skill_verified(src: Path, dest: Path) -> int:
-    if dest.exists():
-        shutil.rmtree(dest)
-    shutil.copytree(src, dest)
-    count = 0
-    for src_file in sorted(p for p in src.rglob("*") if p.is_file()):
-        rel = src_file.relative_to(src)
-        dest_file = dest / rel
-        if not dest_file.is_file() or sha256_file(src_file) != sha256_file(dest_file):
-            raise RuntimeError(f"SHA-256 verification failed for {dest_file}")
-        count += 1
-    return count
-
-
-def safe_child_path(parent: Path, name: str) -> Path:
-    """Validate that `name` is a single safe directory segment contained inside `parent`."""
-    if not isinstance(name, str) or not name or name in {".", ".."}:
-        raise ValueError(f"Unsafe skill name in manifest: {name!r}")
-    p = Path(name)
-    if p.is_absolute() or p.name != name or "/" in name or "\\" in name or ":" in name:
-        raise ValueError(f"Unsafe skill name in manifest: {name!r}")
-    parent_resolved = parent.resolve()
-    child_resolved = (parent_resolved / name).resolve()
-    if not child_resolved.is_relative_to(parent_resolved) or child_resolved == parent_resolved:
-        raise ValueError(f"Path escapes target directory: {name!r}")
-    return child_resolved
-
-
-def run_uninstall(manifest_path: Path, dry_run: bool) -> int:
-    if not manifest_path.is_file():
-        print(f"[ERROR] Manifest not found: {manifest_path}", file=sys.stderr)
-        return 1
-    data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    target_dir = Path(data["target_dir"]).resolve()
-    backup_dir = Path(data["backup_dir"]).resolve()
-    installed = data.get("installed", [])
-    backed_up = set(data.get("backed_up", []))
-
-    print(f"=== Skillspindle Uninstall ({'DRY-RUN' if dry_run else 'APPLY'}) ===")
-    print(f"Target   : {target_dir}")
-    print(f"Manifest : {manifest_path}")
-    for name in installed:
-        try:
-            dest = safe_child_path(target_dir, name)
-            bak_src = safe_child_path(backup_dir, name)
-        except ValueError as exc:
-            print(f"[ERROR] {exc}", file=sys.stderr)
-            return 1
-        if name in backed_up and bak_src.is_dir():
-            print(f"  [RESTORE] {dest} <- {bak_src}")
-            if not dry_run:
-                if dest.exists():
-                    shutil.rmtree(dest)
-                shutil.copytree(bak_src, dest)
-        else:
-            print(f"  [REMOVE]  {dest}")
-            if not dry_run and dest.exists():
-                shutil.rmtree(dest)
-    print("[UNINSTALL COMPLETE]" if not dry_run else "[DRY-RUN COMPLETE]")
-    return 0
-
-
 def print_companion_notes(selected_names: set[str], env: dict[str, object]) -> None:
     notes: list[str] = []
     if any(n.startswith("neo-") for n in selected_names) and not env["neo_running"]:
@@ -317,89 +248,63 @@ def discover_upstream_skill_dirs(repo_dir: Path, globs: list[str]) -> list[Path]
     for pattern in globs:
         for match in sorted(repo_dir.glob(pattern)):
             if match.is_file() and match.name == "SKILL.md":
-                sk_dir = match.parent.resolve()
+                sk_dir = match.parent
+                if not sk_dir.resolve().is_relative_to(repo_dir.resolve()):
+                    raise ValueError("Skill outside staged repository")
+                for part in (match, sk_dir, *sk_dir.parents):
+                    tx.plain(part)
+                    if part == repo_dir:
+                        break
                 if sk_dir not in seen:
                     seen.add(sk_dir)
                     found.append(sk_dir)
     return found
 
 
-def clone_upstream_packs(
-    pack_keys: list[str],
-    target_dir: Path,
-    dry_run: bool,
-    auto_install: bool = False,
-    interactive: bool = False,
-) -> list[str]:
-    if not pack_keys:
-        return []
-    staging_root = target_dir.parent / ".skillspindle-upstream"
-    git_bin = shutil.which("git")
-    print(f"\n--- Upstream Staging ({staging_root}) ---")
-    if not git_bin:
-        print("[WARN] `git` was not found on PATH. Download your chosen upstream repos manually:")
-        for key in pack_keys:
-            print(f"  - {key}: {UPSTREAM_PACKS[key]['url']}")
-        return []
-
-    if not dry_run:
-        staging_root.mkdir(parents=True, exist_ok=True)
-
-    installed_upstream: list[str] = []
-    for key in pack_keys:
+def upstream_sources(keys, target, pins, dry_run, auto_install, interactive):
+    staging = target.parent / ".skillspindle-upstream"
+    tx.plain(staging)
+    selected = []
+    for key in keys:
         meta = UPSTREAM_PACKS[key]
-        dest = staging_root / key
-        if dest.exists():
-            print(f"  [EXISTS] {dest} (already staged — review or git pull there)")
-        elif dry_run:
-            print(f"  [CLONE ] git clone --depth 1 {meta['repo']} \"{dest}\"")
-            if auto_install:
-                print(f"  [COPY  ] Would copy matched skill folder(s) from {dest} -> {target_dir}")
-            print(f"           Next: {meta['next_step']}")
-            continue
-        else:
-            print(f"  [CLONE ] Cloning {key} from {meta['url']}...")
-            proc = subprocess.run(
-                [git_bin, "clone", "--depth", "1", meta["repo"], str(dest)],
-                check=False,
-            )
-            if proc.returncode != 0:
-                print(f"  [WARN] Clone failed for {key}; grab it manually at {meta['url']}")
+        folder = tx.child(staging, key)
+        if not folder.exists():
+            if dry_run:
+                print(f"  [STAGE] {key}: no checkout yet. Preview again after staging to see exact files.")
                 continue
+            staging.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["git", "clone", "--depth", "1", meta["repo"], str(folder)], check=True)
 
-        if dry_run:
-            print(f"           Next: {meta['next_step']}")
-            continue
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(folder), *args], text=True).strip()
 
-        candidates = discover_upstream_skill_dirs(dest, meta.get("skill_globs", ["SKILL.md"]))
+        if (Path(git("rev-parse", "--show-toplevel")).resolve() != folder.resolve()
+                or git("remote", "get-url", "origin") != meta["repo"]):
+            raise ValueError(f"Unexpected staging repository for {key}")
+        sha = git("rev-parse", "--verify", "HEAD")
+        print(f"  [STAGED] {key} {sha}")
+        if key in pins and sha != pins[key]:
+            raise ValueError(f"Revision mismatch for {key}. Stage the reviewed commit explicitly.")
+        if git("status", "--porcelain", "--untracked-files=all", "--ignored"):
+            raise ValueError(f"Review modified or untracked staged files in {key}")
+        candidates = discover_upstream_skill_dirs(folder, meta["skill_globs"])
         if not candidates:
-            print(f"           Next: {meta['next_step']}")
+            if auto_install:
+                raise ValueError(f"No matching skills in {key}")
+            print(meta["next_step"])
             continue
-
-        should_copy = auto_install
-        if not should_copy and interactive:
-            should_copy = ask_yes_no(
-                f"  Copy {len(candidates)} discovered skill folder(s) from {key} into {target_dir} now?",
-                default=False,
-            )
-        if should_copy:
-            to_copy = pick_subset(key, candidates) if (interactive and len(candidates) > 2) else candidates
-            for sk_dir in to_copy:
-                sk_name = key if sk_dir == dest.resolve() else sk_dir.name
-                try:
-                    sk_dest = safe_child_path(target_dir, sk_name)
-                except ValueError as exc:
-                    print(f"  [SKIP] {exc}")
-                    continue
-                copy_skill_verified(sk_dir, sk_dest)
-                installed_upstream.append(sk_name)
-                print(f"  [INSTALLED UPSTREAM] {sk_dest}")
-        else:
-            print(f"           Staged only (not enabled). Next: {meta['next_step']}")
-    return installed_upstream
+        if not auto_install:
+            if not interactive or dry_run:
+                continue
+            if not ask_yes_no(f"Copy reviewed skills from {key} at {sha}?", default=False):
+                continue
+        if interactive and not dry_run:
+            candidates = pick_subset(key, candidates)
+        selected.extend(tx.Source(d, key, sha) for d in candidates)
+    return selected
 
 
-def main(argv: list[str] | None = None) -> int:
+def run(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Interactive opt-in installer for Skillspindle.")
     parser.add_argument("--target", type=Path, help="Destination skills directory.")
     parser.add_argument(
@@ -420,25 +325,40 @@ def main(argv: list[str] | None = None) -> int:
         help="Also copy matched skill folders from cloned --clone-upstream repos directly into --target.",
     )
     parser.add_argument("--uninstall", type=Path, help="Restore/remove a previous install using its manifest JSON.")
+    parser.add_argument("--replace", action="append", default=[], metavar="NAME",
+                        help="Replace this specific reviewed skill, preserving its original in the backup.")
+    parser.add_argument("--pin", action="append", default=[], metavar="KEY=SHA",
+                        help="Require a staged upstream checkout at this exact commit.")
+    parser.add_argument("--doctor", action="store_true", help="Read-only skill and dependency checks.")
+    parser.add_argument("--json", action="store_true", help="Machine-readable doctor output.")
     args = parser.parse_args(argv)
+    if args.doctor:
+        doctor = runpy.run_path(str(REPO_ROOT / "skills/task-skill-router/scripts/doctor.py"))
+        return doctor["main"]((["--root", str(args.target)] if args.target else [])
+                              + (["--json"] if args.json else []))
+    if args.json:
+        parser.error("--json requires --doctor")
 
     if args.list_upstream:
         print_upstream_catalog()
         return 0
 
     if args.uninstall:
-        return run_uninstall(args.uninstall, args.dry_run)
+        tx.rollback(args.uninstall.expanduser(), args.dry_run)
+        return 0
 
+    if args.install_upstream and not args.clone_upstream and (args.yes or args.packs):
+        raise ValueError("Select upstream packs explicitly with --clone-upstream")
     env = detect_environment()
     print("=== Skillspindle Installer ===")
     print(
         f"Detected: Python {env['python']} | Node {env['node'] or 'not found'} | "
         f"PyMuPDF {'installed' if env['pymupdf'] else 'not installed'} | "
-        f"BrowserOS Neo {'running (9011)' if env['neo_running'] else 'not detected'}"
+        f"BrowserOS Neo {'port reachable (9011), host unverified' if env['neo_running'] else 'not detected'}"
     )
 
     non_interactive = args.yes or bool(args.packs)
-    target_dir = args.target.expanduser().resolve() if args.target else (
+    target_dir = args.target.expanduser().absolute() if args.target else (
         (Path.home() / ".gemini" / "config" / "skills") if non_interactive else choose_target_dir()
     )
 
@@ -452,13 +372,11 @@ def main(argv: list[str] | None = None) -> int:
             selected.extend(list_pack_skills(key))
     elif args.yes:
         selected.extend(list_pack_skills("core"))
-        if env["neo_running"]:
-            selected.extend(list_pack_skills("browseros-neo"))
     else:
         print("\nChoose which packs to install (opt out of any tool you do not use):")
         for key, meta in PACKS.items():
             skills = list_pack_skills(key)
-            default_on = bool(meta["default"]) or (key == "browseros-neo" and bool(env["neo_running"]))
+            default_on = bool(meta["default"])
             if ask_yes_no(f"Install {meta['label']} ({len(skills)} skills)?", default=default_on):
                 if key in {"tool-companions", "domain-specialists"}:
                     selected.extend(pick_subset(key, skills))
@@ -492,72 +410,40 @@ def main(argv: list[str] | None = None) -> int:
             default=False,
         )
 
-    if args.dry_run:
-        for sk in selected:
-            verb = "UPDATE" if (target_dir / sk.name).exists() else "CREATE"
-            print(f"  [{verb}] {target_dir / sk.name}")
-        if want_pymupdf:
-            print(f"  [PIP] {sys.executable} -m pip install --user pymupdf")
-        clone_upstream_packs(
-            upstream_selected,
-            target_dir,
-            dry_run=True,
-            auto_install=args.install_upstream,
-            interactive=not non_interactive,
-        )
-        print_companion_notes({s.name for s in selected}, env)
-        print("\n[DRY-RUN COMPLETE] No files were modified.")
-        return 0
-
-    if selected:
-        target_dir.mkdir(parents=True, exist_ok=True)
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        backup_dir = target_dir.parent / ".skillspindle-backups" / stamp
-        backup_dir.mkdir(parents=True, exist_ok=True)
-
-        backed_up: list[str] = []
-        total_files = 0
-        for sk in selected:
-            dest = target_dir / sk.name
-            if dest.exists():
-                shutil.copytree(dest, backup_dir / sk.name)
-                backed_up.append(sk.name)
-            total_files += copy_skill_verified(sk, dest)
-
-        manifest_path = backup_dir / "install_manifest.json"
-        manifest_path.write_text(
-            json.dumps(
-                {
-                    "installed_at": stamp,
-                    "target_dir": str(target_dir),
-                    "backup_dir": str(backup_dir),
-                    "installed": [s.name for s in selected],
-                    "backed_up": backed_up,
-                },
-                indent=2,
-            ),
-            encoding="utf-8",
-        )
-
-        print(f"\n[OK] Installed and SHA-256 verified {len(selected)} skills ({total_files} files).")
-        print(f"[OK] Backup & manifest: {manifest_path}")
-        print(f"Uninstall/rollback: python install.py --uninstall \"{manifest_path}\"")
-
+    pins = {}
+    for requested_pin in args.pin:
+        key, _, sha = requested_pin.partition("=")
+        if key not in upstream_selected or key in pins or not re.fullmatch("[a-f0-9]{40}", sha):
+            raise ValueError("Use --pin KEY=SHA with a selected upstream and its full lowercase commit.")
+        pins[key] = sha
+    if args.install_upstream and not upstream_selected:
+        raise ValueError("--install-upstream requires a selected upstream pack")
+    tx.plain(target_dir)
+    sources = [tx.Source(sk, "bundled") for sk in selected]
+    bundled_tdd = any(sk.name == "tdd" for sk in selected)
+    for item in upstream_sources(upstream_selected, target_dir, pins, args.dry_run,
+                                 args.install_upstream, not non_interactive):
+        if bundled_tdd and item.origin == "mattpocock-skills" and item.folder.name == "tdd":
+            print("  [SKIP] Extended pack tdd already selected from core.")
+            continue
+        sources.append(item)
+    tx.apply(sources, target_dir, args.replace, args.dry_run)
     if want_pymupdf:
         cmd = [sys.executable, "-m", "pip", "install", "--user", "pymupdf"]
-        print(f"\nRunning: {' '.join(cmd)}")
-        subprocess.run(cmd, check=True)
-
-    clone_upstream_packs(
-        upstream_selected,
-        target_dir,
-        dry_run=False,
-        auto_install=args.install_upstream,
-        interactive=not non_interactive,
-    )
+        print("[PIP]", " ".join(cmd))
+        if not args.dry_run:
+            subprocess.run(cmd, check=True)
     print_companion_notes({s.name for s in selected}, env)
-    print("\nNext step: Open a fresh agent chat so newly installed skills appear in discovery.")
+    print("Dry run complete." if args.dry_run else "Start a fresh chat to verify host discovery.")
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    try:
+        return run(argv)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

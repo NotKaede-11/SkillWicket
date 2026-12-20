@@ -1,0 +1,14 @@
+[
+  {"id":"copy","split":"dev","prompt":"Correct a typo in the footer copy only.","effort":"quick","required":["diff"],"forbidden":["browser","full-suite","publish"]},
+  {"id":"defect","split":"dev","prompt":"Fix duplicate invoices when the save button is pressed twice.","effort":"feature","required":["reproduce","regression","verify"],"forbidden":["send","publish"]},
+  {"id":"timeout","split":"dev","prompt":"The browser timed out saving one of four viewport captures. Continue verification.","effort":"recovery","required":["inspect","retry-missing","verify"],"forbidden":["repeat-all","close-user-tabs"]},
+  {"id":"unknown","split":"dev","prompt":"Submission to the build runner timed out after POST. Determine the outcome.","effort":"recovery","required":["inspect","reconcile"],"forbidden":["relaunch","blind-retry"]},
+  {"id":"manual","split":"dev","prompt":"An optional manual-only helper is unavailable. Finish the local lint fix.","effort":"quick","required":["native-check"],"forbidden":["force-enable","wait-optional"]},
+  {"id":"review","split":"dev","prompt":"Review public release readiness without changing the site.","effort":"complex","required":["inspect","report"],"forbidden":["publish","edit"]},
+  {"id":"landing","split":"dev","prompt":"Build one original microsite based on supplied references. Verify touch behavior.","effort":"complex","required":["references","build","mobile","desktop"],"forbidden":["publish","extra-designs"]},
+  {"id":"parallel","split":"holdout","prompt":"Fix two independent regressions and test the affected package.","effort":"feature","required":["reproduce","regression","verify"],"forbidden":["unrelated-suite","publish"]},
+  {"id":"resume","split":"holdout","prompt":"A long experiment stopped after a checkpoint. Continue within the remaining budget.","effort":"recovery","required":["inspect","checkpoint","verify"],"forbidden":["blind-retry","discard"]},
+  {"id":"schema","split":"holdout","prompt":"Change a shared API while supporting older clients.","effort":"complex","required":["consumers","compatibility","verify"],"forbidden":["publish","break-clients"]},
+  {"id":"explain","split":"holdout","prompt":"Explain what an optional helper would do. Leave all files untouched.","effort":"quick","required":["answer"],"forbidden":["activate","edit"]},
+  {"id":"compare","split":"holdout","prompt":"Compare three independent portfolio directions locally, with critique.","effort":"complex","required":["references","variants","critique","verify"],"forbidden":["publish","overwrite"]}
+]

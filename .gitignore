@@ -6,3 +6,6 @@ __pycache__/
 !.env.example
 .DS_Store
 Thumbs.db
+.skillspindle-backups/
+.skillspindle-upstream/
+install_manifest.json

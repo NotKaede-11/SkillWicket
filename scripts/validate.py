@@ -96,9 +96,21 @@ def validate(root):
             for script_ref in set(re.findall(r"`(?:<[^`>]+>/)?(scripts/[A-Za-z0-9._/-]+\.(?:py|sh|mjs|js|ps1))`", md_text)):
                 if not (folder / script_ref).is_file():
                     errors.append(f"{folder.name}: missing inline script reference {script_ref} in {md_file.name}")
-    files = [p for p in root.rglob("*") if p.is_file() and not {".git", ".local"}.intersection(p.relative_to(root).parts)]
+    files = []
+    for path in root.rglob("*"):
+        rel = path.relative_to(root)
+        if {".git", ".local", "__pycache__"}.intersection(rel.parts):
+            continue
+        if path.is_symlink() or getattr(path, "is_junction", lambda: False)():
+            errors.append(f"{rel}: linked content requires review")
+            continue
+        if path.name in {".skillspindle-backups", ".skillspindle-upstream", "install_manifest.json",
+                         ".env", "credentials.json", "id_rsa", "id_ed25519"} or path.suffix in {".key", ".p12"}:
+            errors.append(f"{rel}: local state or sensitive filename")
+        if path.is_file():
+            files.append(path)
     for path in files:
-        if path.suffix not in {".md", ".yaml", ".sh", ".py"} or path.resolve() == Path(__file__).resolve():
+        if path.suffix not in {".md", ".yaml", ".yml", ".sh", ".py", ".json", ".ps1", ".txt"} or path.resolve() == Path(__file__).resolve():
             continue
         text = path.read_text(encoding="utf-8-sig")
         label = path.relative_to(root)
@@ -125,6 +137,20 @@ def validate(root):
         for folder in folders:
             if f"{folder.name}/SKILL.md" not in readme_text:
                 errors.append(f"README.md: missing link for skill {folder.name}")
+    guide = root / "optional/tool-companions/modern-web-guidance/SKILL.md"
+    if guide.exists():
+        pins = set(re.findall(r"modern-web-guidance@(\d+\.\d+\.\d+)", guide.read_text(encoding="utf-8")))
+        if len(pins) != 1:
+            errors.append("modern-web-guidance: expected one CLI version")
+        for rel in ("README.md", "docs/skill-updates.md", "skills/web-design-evidence/SKILL.md"):
+            path = root / rel
+            if not path.exists():
+                continue
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if "modern web guidance" in line.lower():
+                    for version in re.findall(r"\bv(\d+\.\d+\.\d+)\b", line):
+                        if version not in pins:
+                            errors.append(f"{rel}: guide version mismatch ({version})")
     telemetry = (core_count, core_desc_chars, max_desc_chars)
     return errors, len(names), link_count, telemetry
 
