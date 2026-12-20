@@ -63,3 +63,19 @@ class RoutingTests(unittest.TestCase):
                         dict(row, usage=[{"input": True, "output": 3}]), dict(row, tools=0.5)):
             with self.assertRaises(ValueError):
                 evaluate.score([case], [invalid])
+
+    def test_each_case_rejects_missing_steps_and_forbidden_actions(self):
+        cases = evaluate.load_cases()
+        self.assertEqual(len({case["id"] for case in cases}), len(cases))
+        for c in cases:
+            with self.subTest(case=c["id"]):
+                self.assertTrue(c["required"] and c["forbidden"])
+                self.assertFalse(set(c["required"]) & set(c["forbidden"]))
+                row = dict(id=c["id"], effort=c["effort"], tokens=10, seconds=1,
+                           tools=1, interruptions=0, checks_passed=True)
+                for missing in c["required"]:
+                    actions = [a for a in c["required"] if a != missing]
+                    self.assertEqual(evaluate.score([c], [dict(row, actions=actions)])["passed"], 0)
+                for forbidden in c["forbidden"]:
+                    actions = c["required"] + [forbidden]
+                    self.assertEqual(evaluate.score([c], [dict(row, actions=actions)])["passed"], 0)

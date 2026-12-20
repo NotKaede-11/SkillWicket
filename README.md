@@ -1,5 +1,17 @@
 # SkillWicket
 
+## Start with the job
+
+| Goal | First step | Evidence to keep |
+|---|---|---|
+| Fix a defect | [Diagnosis](skills/diagnosing-bugs/SKILL.md) and [regression test](skills/tdd/SKILL.md) | Failing example, correction and adjacent behavior |
+| Build an interface | [Studio review](skills/frontend-design/references/studio.md) and [rendered checks](skills/web-design-evidence/references/browser-checks.md) | A working journey and comparable captures |
+| Review a product change | [Security checks](skills/security-review/references/product-checks.md) | Allowed and denied outcomes using synthetic inputs |
+| Narrow tool access | [Optional profile filter and file guard](skills/task-skill-router/references/profiles.md) | Explicit scope and a refused request |
+| Evaluate changes | [Validation guide](docs/validation.md) | Matched observations on the same case set, including failures |
+
+No hooks are installed. Optional checks run only when invoked. The routing fixtures exercise the scorer. They cannot predict real model quality or cost.
+
 **Choose a task, preview the changes and verify the result.** Prefer a copyable prompt? [PromptWicket](https://github.com/NotKaede-11/PromptWicket) works independently in a normal chat.
 
 - For people, browse the catalog below or the [design directory](skills/web-design-evidence/references/directory.md), [50 motion techniques](skills/motion-graphics/references/effects.md), [browser checks](skills/web-design-evidence/references/browser-checks.md) and [product security checks](skills/security-review/references/product-checks.md).

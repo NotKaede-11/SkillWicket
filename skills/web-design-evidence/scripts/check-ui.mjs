@@ -31,26 +31,52 @@ export async function check(value) {
         if(new URL(r.url()).origin===url.origin && r.failure()?.errorText!=='net::ERR_ABORTED')
           errors.add('failed '+r.resourceType());
       });
+      page.setDefaultTimeout(12000);
       await context.routeWebSocket('**/*',ws=>ws.close());
-      await context.route('**/*',route=>{
+      await context.route('**/*',async route=>{
         const r=route.request(), u=new URL(r.url());
         if(u.origin!==url.origin || !['GET','HEAD'].includes(r.method())){
           review.add('blocked external or write request');
           return route.abort();
         }
-        return route.continue();
+        // A redirect after continue() may bypass interception. Inspect every first hop.
+        try {
+          const response=await route.fetch({maxRedirects:0,timeout:10000});
+          const target=response.headers().location;
+          if(target && new URL(target,r.url()).origin!==url.origin){
+            errors.add('blocked external redirect');
+            return route.abort();
+          }
+          return route.fulfill({response});
+        } catch {
+          errors.add('request failed');
+          return route.abort().catch(()=>{});
+        }
       });
       await page.goto(url.href,{waitUntil:'load',timeout:15000});
       const result=await page.evaluate(async()=>{
-        await document.fonts.ready;
+        await Promise.race([document.fonts.ready,new Promise(done=>setTimeout(done,2000))]);
         const all=s=>Array.from(document.querySelectorAll(s));
-        const issues=[], advice=[];
+        const issues=[], advice=[], findings=[];
+        if(document.fonts.status==='loading')advice.push('fonts still loading');
+        const flag=(rule,el)=>{
+          if(findings.length>=80)return;
+          const parts=[];
+          for(let node=el;node && node!==document.body;node=node.parentElement){
+            let i=1;
+            for(let n=node.previousElementSibling;n;n=n.previousElementSibling)i++;
+            parts.unshift(node.localName+':nth-child('+i+')');
+          }
+          findings.push({rule,selector:['body',...parts].join(' > ')});
+        };
         if(document.documentElement.scrollWidth>innerWidth+1)issues.push('horizontal overflow');
         const ids=all('[id]').map(el=>el.id);
         if(new Set(ids).size!==ids.length)issues.push('duplicate ID');
         for(const a of all('a[href^="#"]')){
           const id=a.getAttribute('href').slice(1);
-          if(id && !document.getElementById(decodeURIComponent(id)))issues.push('missing fragment target');
+          try {
+            if(id && !document.getElementById(decodeURIComponent(id)))issues.push('missing fragment target');
+          } catch { issues.push('malformed fragment'); }
         }
         for(const el of all('[aria-controls],[aria-labelledby],[aria-describedby],label[for]')){
           for(const key of ['aria-controls','aria-labelledby','aria-describedby','for']){
@@ -60,19 +86,39 @@ export async function check(value) {
         }
         if(all('img').some(i=>i.complete && i.currentSrc && !i.naturalWidth))issues.push('broken image');
         if(all('img:not([alt])').length)advice.push('image without alt');
-        if(all('button,input:not([type=hidden]),select,textarea').some(e=>
-          !e.labels?.length && !e.innerText?.trim() && !e.getAttribute('aria-label') &&
-          !e.getAttribute('aria-labelledby') && !e.value))advice.push('inspect control names');
+        for(const el of all('button,a[href],input:not([type=hidden]),select,textarea,[role=button]')){
+          const r=el.getBoundingClientRect();
+          if(!r.width || !r.height || getComputedStyle(el).visibility==='hidden')continue;
+          if(!el.labels?.length && !el.innerText?.trim() && !el.getAttribute('aria-label') &&
+             !el.getAttribute('aria-labelledby') && !el.querySelector('img[alt]:not([alt=""])') &&
+             !el.matches('input[type=submit],input[type=reset]'))flag('control-name',el);
+          if((r.width<24 || r.height<24) && getComputedStyle(el).display!=='inline')flag('small-target',el);
+          if(el.tabIndex>0)flag('positive-tabindex',el);
+          const center=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+          if(center && !el.contains(center) && !el.disabled)flag('covered-center',el);
+        }
+        for(const el of all('body *')){
+          if(!el.clientWidth || !el.clientHeight)continue;
+          const style=getComputedStyle(el);
+          if(el.scrollWidth>el.clientWidth+2 && ['hidden','clip'].includes(style.overflowX)
+             && style.textOverflow!=='ellipsis' && el.textContent.trim())flag('clipped-text',el);
+          if(el.getBoundingClientRect().right>innerWidth+2 && style.position!=='fixed')flag('outside-width',el);
+          if(el.matches('p,li') && parseFloat(style.fontSize)<12)flag('tiny-copy',el);
+          if(el.matches('h1,h2,h3') && el.clientHeight>innerHeight*.55)flag('oversized-heading',el);
+          if(matchMedia('(prefers-reduced-motion: reduce)').matches && style.animationName!=='none'
+             && style.animationIterationCount.includes('infinite'))flag('continuous-motion',el);
+        }
+        for(const rule of new Set(findings.map(f=>f.rule)))advice.push(rule);
         if(all('h1').length!==1)advice.push('check heading hierarchy');
         const cards=all('article,section,li').filter(el=>parseFloat(getComputedStyle(el).borderRadius)>=16);
         if(cards.length>=6)advice.push('review repeated rounded containers for hierarchy');
         if(all('body *').filter(e=>getComputedStyle(e).backgroundImage.includes('gradient(')).length>10)
           advice.push('review competing gradients');
-        return {issues,advice};
+        return {issues,advice,findings};
       });
       result.issues.forEach(x=>errors.add(x));
       result.advice.forEach(x=>review.add(x));
-      report.push({width,height,errors:[...errors],review:[...review]});
+      report.push({width,height,errors:[...errors],review:[...review],findings:result.findings});
       await context.close();
     }
   } finally { await browser.close(); }

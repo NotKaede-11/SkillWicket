@@ -6,7 +6,7 @@ license: MIT
 
 # Test-Driven Development
 
-TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle — consult them before and during the loop, not after.
+Write one externally visible expectation at a time. Confirm it fails for the intended behavioral reason. A missing dependency, broken fixture or syntax error is a setup failure. Make the smallest behavior change, rerun, then refactor under green tests. Test one adjacent rejection. For stateful writes assert the persisted result and the effect of a retry. For an existing passing regression case, establish the distinguishing input before changing implementation.
 
 When exploring the codebase, read `CONTEXT.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
 

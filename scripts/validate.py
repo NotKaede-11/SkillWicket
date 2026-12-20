@@ -106,17 +106,17 @@ def validate(root):
         if path.is_symlink() or getattr(path, "is_junction", lambda: False)():
             errors.append(f"{rel}: linked content requires review")
             continue
-        if path.name in {".skillspindle-backups", ".skillspindle-upstream", "install_manifest.json",
-                         ".env", "credentials.json", "id_rsa", "id_ed25519"} or path.suffix in {".key", ".p12"}:
+        if (path.name.lower().startswith(".env.") and path.name != ".env.example") or path.name.lower() in {".skillspindle-backups", ".skillspindle-upstream", "install_manifest.json",
+                         ".env", "credentials.json", "id_rsa", "id_ed25519"} or path.suffix.lower() in {".key", ".p12", ".pfx", ".pem"}:
             errors.append(f"{rel}: local state or sensitive filename")
         if path.is_file():
             files.append(path)
     for path in files:
-        if path.suffix not in {".md", ".yaml", ".yml", ".sh", ".py", ".json", ".ps1", ".txt"} or path.resolve() == Path(__file__).resolve():
+        if path.suffix.lower() not in {".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".html", ".css", ".vue", ".svelte", ".toml", ".ini", ".cfg", ".md", ".yaml", ".yml", ".sh", ".py", ".json", ".ps1", ".txt"} and path.name != ".env.example" or path.resolve() == Path(__file__).resolve():
             continue
         text = path.read_text(encoding="utf-8-sig")
         label = path.relative_to(root)
-        if re.search(r"[A-Za-z]:[\\/]Users[\\/]|file:///|https?://[^\s/]+\.onrender\.com", text, re.I):
+        if re.search(r"[A-Za-z]:[\\/]Users[\\/]|file:///(?:[A-Za-z]:|Users/|home/)|/(?:Users|home)/[\w.-]+/|https?://[^\s/]+\.onrender\.com", text, re.I):
             errors.append(f"{label}: private workstation/app reference")
         if re.search(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{30,}|\bsk-[A-Za-z0-9]{32,}", text):
             errors.append(f"{label}: possible credential")

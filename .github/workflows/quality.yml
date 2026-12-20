@@ -23,3 +23,19 @@ jobs:
       - run: python -B install.py --doctor
       - run: python -B -m unittest discover -s tests -v
       - run: python -B install.py --target .local/preview --packs core,browseros-neo,domain-specialists,tool-companions --dry-run
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Run clean and broken fixtures in isolated Chromium
+        run: |
+          cd "$RUNNER_TEMP"
+          npm install --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
+          UI_CHROME="$(command -v google-chrome)" node "$GITHUB_WORKSPACE/tests/browser-fixture.mjs"

@@ -9,7 +9,7 @@ Diagnosis-only requests remain read-only apart from authorized temporary reprodu
 
 # Diagnosing Bugs
 
-A discipline for hard bugs. Skip phases only when explicitly justified.
+Start with the first observable divergence between a known good case and a failure. Name two competing explanations and one observation that would separate them. Reproduce the defect at the cheapest faithful boundary. For intermittent bugs preserve the seed, order, relevant clock and failure count over a fixed number of attempts. A passing retry alone cannot establish a fix. Expand into the full investigation below when a direct check is insufficient.
 
 When exploring the codebase, read `CONTEXT.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
 
