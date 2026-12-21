@@ -1,5 +1,7 @@
 # SkillWicket
 
+A library of 44 Markdown skills for AI coding agents. Start with one task, from reproducing a bug to checking a responsive interface in a browser. Preview the install, choose the skills you need and roll back changes with the Python installer.
+
 ## Start with the job
 
 | Goal | First step | Evidence to keep |
